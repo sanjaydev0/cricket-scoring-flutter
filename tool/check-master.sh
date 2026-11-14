@@ -42,7 +42,9 @@ fi
 for ROLE in primaryFill onPrimaryFill surfaceOutline borderRow lockedFill \
             lockedInk statGoodInk statGoodFill statWarnInk scaffoldBg surface \
             onSurface mutedInk eventWicket eventSix eventFour eventWide \
-            eventNoBall eventBye eventDot; do
+            eventNoBall eventBye eventDot \
+            ink90 ink70 ink40 surfaceTint accent onAccent accentWash \
+            edgeShade edgeMix; do
   grep -q "$ROLE" lib/core/theme/app_tokens.dart || {
     echo "FAIL: DESIGN.md names '$ROLE' but app_tokens.dart has no such role" >&2
     exit 1

@@ -41,6 +41,64 @@ Future showAppSheet(
   );
 }
 
+/// A plate that sits on a solid edge: the face is drawn over a [depth]-tall
+/// band of `edgeOf(face)`, so a control reads as a physical key.
+///
+/// This is the whole of depth in the app. A soft shadow is invisible at 10,000
+/// lux and costs GPU overdraw; a solid edge is a colour the sun cannot flatten.
+/// The band is opaque by construction, so nothing behind it leaks through.
+class RaisedPlate extends StatelessWidget {
+  final Color face;
+  final double radius;
+  final double depth;
+  final Widget child;
+  const RaisedPlate({
+    required this.face,
+    required this.radius,
+    required this.child,
+    this.depth = 3,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: EdgeInsets.only(bottom: depth),
+    decoration: BoxDecoration(
+      color: context.tokens.edgeOf(face),
+      borderRadius: BorderRadius.circular(radius),
+    ),
+    child: child,
+  );
+}
+
+/// The one statement moment: a result headline set in the bundled slab face.
+///
+/// Alfa Slab One is the nearest open equivalent of the heavy display serif the
+/// reference look leans on. It is used for one line per screen at most, never
+/// for body copy, and never for a numeral that changes while it is on screen —
+/// a slab score would fight the preset the player chose.
+class StatementText extends StatelessWidget {
+  final String text;
+  final Color? color;
+  final double size;
+  const StatementText(this.text, {this.color, this.size = 32, super.key});
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    textAlign: TextAlign.center,
+    maxLines: 2,
+    overflow: TextOverflow.ellipsis,
+    style: TextStyle(
+      fontFamily: 'AlfaSlab',
+      fontSize: size,
+      height: 1.12,
+      letterSpacing: 0,
+      color: color ?? context.tokens.onSurface,
+    ),
+  );
+}
+
 /// Carbon-black rectangular buttons (8px corners, white text) for all
 /// dialogs, sheets and primary actions. Secondary = surface fill with
 /// black border. No pills anywhere.
@@ -59,6 +117,7 @@ class RectBtn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final t = context.tokens;
     final c = child;
     final Widget clamped = (c is Text)
         ? Text(
@@ -73,7 +132,10 @@ class RectBtn extends StatelessWidget {
           )
         : c;
     final disabled = onTap == null;
-    return FilledButton(
+    final fillColor = disabled
+        ? t.lockedFill
+        : (danger ? cs.error : (primary ? t.primaryFill : cs.surface));
+    final button = FilledButton(
       onPressed: onTap,
       style:
           FilledButton.styleFrom(
@@ -88,26 +150,17 @@ class RectBtn extends StatelessWidget {
             // Disabled is a solid fill with full-contrast ink and the reason
             // in words on the label — never FilledButton's default 38%-alpha
             // wash, which is exactly the faded state the Sunlight Rule bans.
-            backgroundColor: disabled
-                ? context.tokens.lockedFill
-                : (danger
-                      ? cs.error
-                      : (primary ? context.tokens.primaryFill : cs.surface)),
+            backgroundColor: fillColor,
             foregroundColor: disabled
-                ? context.tokens.lockedInk
-                : ((primary || danger)
-                      ? context.tokens.onPrimaryFill
-                      : cs.onSurface),
-            disabledBackgroundColor: context.tokens.lockedFill,
-            disabledForegroundColor: context.tokens.lockedInk,
+                ? t.lockedInk
+                : ((primary || danger) ? t.onPrimaryFill : cs.onSurface),
+            disabledBackgroundColor: t.lockedFill,
+            disabledForegroundColor: t.lockedInk,
             side: disabled
-                ? BorderSide(color: context.tokens.surfaceOutline, width: 1.5)
+                ? BorderSide(color: t.surfaceOutline, width: 1.5)
                 : ((primary || danger)
                       ? null
-                      : BorderSide(
-                          color: context.tokens.surfaceOutline,
-                          width: 1.5,
-                        )),
+                      : BorderSide(color: t.surfaceOutline, width: 1.5)),
             textStyle: context.textStyles.labelLarge?.copyWith(
               fontWeight: FontWeight.w800,
             ),
@@ -123,6 +176,14 @@ class RectBtn extends StatelessWidget {
             ),
           ),
       child: clamped,
+    );
+    // Only the solid plates are raised. An outline button is a drawn edge, not
+    // a physical key, so giving it a bevel would contradict its own metaphor.
+    if (disabled || !(primary || danger)) return button;
+    return RaisedPlate(
+      face: fillColor,
+      radius: context.spacing.radiusSm,
+      child: button,
     );
   }
 }
@@ -290,55 +351,61 @@ class KeyBtn extends StatelessWidget {
   Widget build(BuildContext context) {
     final bg = armed ? context.events.eventWide.fill : color;
     final onFg = armed ? context.events.eventWide.ink : fg;
-    return SizedBox(
-      height: 72,
-      child: FilledButton(
-        onPressed: onTap,
-        style:
-            FilledButton.styleFrom(
-              backgroundColor: bg,
-              foregroundColor: onFg,
-              padding: EdgeInsets.zero,
-              side: const BorderSide(color: Colors.black38, width: 1.5),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(radius),
-              ),
-            ).copyWith(
-              // Instant, high-contrast press state. A ripple is invisible in
-              // direct sun; the fill visibly darkens the moment the finger lands.
-              overlayColor: WidgetStateProperty.resolveWith(
-                (s) => s.contains(WidgetState.pressed)
-                    ? const Color(0x40000000)
-                    : const Color(0x00000000),
+    final key = FilledButton(
+      onPressed: onTap,
+      style:
+          FilledButton.styleFrom(
+            backgroundColor: bg,
+            foregroundColor: onFg,
+            padding: EdgeInsets.zero,
+            side: const BorderSide(color: Colors.black38, width: 1.5),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(radius),
+            ),
+          ).copyWith(
+            // Instant, high-contrast press state. A ripple is invisible in
+            // direct sun; the fill visibly darkens the moment the finger lands.
+            overlayColor: WidgetStateProperty.resolveWith(
+              (s) => s.contains(WidgetState.pressed)
+                  ? const Color(0x40000000)
+                  : const Color(0x00000000),
+            ),
+          ),
+      // Fitted, not clipped: the 72dp key cannot grow (the grid is fixed),
+      // so at a 2x system text size the label scales down instead of
+      // overflowing the button with stripes.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.w900,
+                height: 1,
               ),
             ),
-        // Fitted, not clipped: the 72dp key cannot grow (the grid is fixed),
-        // so at a 2x system text size the label scales down instead of
-        // overflowing the button with stripes.
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w900,
-                  height: 1,
-                ),
-              ),
-              Text(
-                sub,
-                style: const TextStyle(
-                  fontSize: 9,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
+            Text(
+              sub,
+              style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800),
+            ),
+          ],
         ),
+      ),
+    );
+    // The key is the one control that earns a bevel: it is pressed hundreds of
+    // times a match by a thumb in the sun, and a solid edge under the face is
+    // what makes it read as a key rather than a coloured rectangle. The plate
+    // lives inside the fixed 72dp cell, so the grid never reflows.
+    return SizedBox(
+      height: 72,
+      child: RaisedPlate(
+        face: bg ?? context.tokens.surfaceTint,
+        radius: radius,
+        child: key,
       ),
     );
   }
@@ -1078,44 +1145,41 @@ class TeamPill extends StatelessWidget {
           ),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Row(
-          children: [
-            TeamDot(selected ? 0xFFFFFFFF : colorValue, size: 10),
-            const SizedBox(width: 8),
-            // The name gives way first, the score never gets cut: a pill
-            // that says "302-9 (5…" is worse than one that says "EAG…".
-            Expanded(
-              flex: 2,
-              child: Text(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          // The whole content is one line that scales, so a team name is never
+          // cut to "BL…" and a figure is never cut at all. The old fixed flex
+          // split gave the figure room it did not need and squeezed the name;
+          // scaling the pair keeps both readable down to a 320dp phone, and a
+          // pill can never overflow because nothing in it is fixed.
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TeamDot(selected ? 0xFFFFFFFF : colorValue, size: 10),
+              const SizedBox(width: 8),
+              Text(
                 label,
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontWeight: FontWeight.w900,
                   fontSize: 14,
                   color: on,
                 ),
               ),
-            ),
-            const SizedBox(width: 6),
-            Expanded(
-              flex: 3,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerRight,
-                child: Text(
-                  figure,
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13,
-                    color: on,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+              const SizedBox(width: 6),
+              Text(
+                figure,
+                maxLines: 1,
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 13,
+                  color: on,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1186,7 +1250,7 @@ class UnderlineTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final t = context.tokens;
     return Row(
       children: [
         for (var i = 0; i < labels.length; i++)
@@ -1201,18 +1265,16 @@ class UnderlineTabs extends StatelessWidget {
                     Text(
                       labels[i],
                       style: TextStyle(
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         fontSize: 13,
                         letterSpacing: 1,
-                        color: i == selected
-                            ? cs.onSurface
-                            : cs.onSurfaceVariant,
+                        color: i == selected ? t.accent : t.mutedInk,
                       ),
                     ),
                     const SizedBox(height: 6),
                     Container(
                       height: 2.5,
-                      color: i == selected ? cs.onSurface : Colors.transparent,
+                      color: i == selected ? t.accent : Colors.transparent,
                     ),
                   ],
                 ),
@@ -1224,11 +1286,17 @@ class UnderlineTabs extends StatelessWidget {
   }
 }
 
-/// A flat card: surface fill, 1.5px structural border, 16px corner, no shadow.
+/// A flat card: surface fill, 1.5px structural border, 18px corner, no shadow.
 ///
 /// This is the only card in the app. Material's `Card` is banned in
 /// `lib/screens`: it arrives with elevation, a surface tint and a margin no
 /// screen here wants, and elevation is a shadow this app does not ship.
+///
+/// Two voices, one widget:
+/// - the default is the **framed** card — a 1.5px `surfaceOutline` frame that
+///   survives direct sun, used where a card is the primary structure;
+/// - [soft] is the **panel** — `surfaceTint` fill and a 1px `borderRow`
+///   hairline, for a secondary group inside a screen that already has frames.
 class RectCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -1236,6 +1304,9 @@ class RectCard extends StatelessWidget {
 
   /// `primaryFill` + `onPrimaryFill`: reserved for the live "act now" strip.
   final bool inverted;
+
+  /// Tinted panel voice: `surfaceTint` fill, hairline rule, no heavy frame.
+  final bool soft;
 
   /// Solid fill override, for a team band or an event slab.
   final Color? fill;
@@ -1245,6 +1316,7 @@ class RectCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(16),
     this.onTap,
     this.inverted = false,
+    this.soft = false,
     this.fill,
     this.borderColor,
     super.key,
@@ -1253,13 +1325,32 @@ class RectCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final body = Padding(padding: padding, child: child);
+    // An inverted card is a plate, so the default ink inside it has to flip
+    // with the plate. Without this an uncoloured `Text` inherits `onSurface`
+    // and disappears into `primaryFill` — black on black in day, white on
+    // white at night. An explicit child style still wins.
+    final body = DefaultTextStyle.merge(
+      style: TextStyle(
+        color: inverted ? t.onPrimaryFill : t.onSurface,
+        fontFamily: 'Inter',
+      ),
+      child: IconTheme.merge(
+        data: IconThemeData(color: inverted ? t.onPrimaryFill : t.onSurface),
+        child: Padding(padding: padding, child: child),
+      ),
+    );
+    final face =
+        fill ?? (inverted ? t.primaryFill : (soft ? t.surfaceTint : t.surface));
+    final frame =
+        borderColor ??
+        (inverted ? t.primaryFill : (soft ? t.borderRow : t.surfaceOutline));
+    final frameWidth = (borderColor != null || !soft) ? 1.5 : 1.0;
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: fill ?? (inverted ? t.primaryFill : t.surface),
+        color: face,
         borderRadius: BorderRadius.circular(context.spacing.radiusLg),
-        border: Border.all(color: borderColor ?? t.surfaceOutline, width: 1.5),
+        border: Border.all(color: frame, width: frameWidth),
       ),
       child: onTap == null
           ? body
@@ -1412,12 +1503,8 @@ class RectToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final enabled = onChanged != null;
-    final track = enabled
-        ? (value ? t.primaryFill : t.lockedFill)
-        : t.lockedFill;
-    final knob = enabled
-        ? (value ? t.onPrimaryFill : t.lockedInk)
-        : t.lockedInk;
+    final track = enabled ? (value ? t.accent : t.lockedFill) : t.lockedFill;
+    final knob = enabled ? (value ? t.onAccent : t.lockedInk) : t.lockedInk;
     return Semantics(
       toggled: value,
       label: semanticsLabel,
@@ -1434,12 +1521,18 @@ class RectToggle extends StatelessWidget {
                   ? Duration.zero
                   : const Duration(milliseconds: 140),
               curve: Curves.easeOutCubic,
-              width: 44,
-              height: 26,
-              padding: const EdgeInsets.all(3),
+              width: 46,
+              height: 28,
+              padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
                 color: track,
                 borderRadius: BorderRadius.circular(8),
+                // Off is a drawn control, not a wash: `lockedFill` on a white
+                // row is a 1.1:1 difference and reads as a floating knob.
+                border: Border.all(
+                  color: enabled && value ? t.accent : t.surfaceOutline,
+                  width: 1.5,
+                ),
               ),
               child: AnimatedAlign(
                 duration: MediaQuery.disableAnimationsOf(context)

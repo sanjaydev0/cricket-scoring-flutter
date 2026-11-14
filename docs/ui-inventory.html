@@ -6,13 +6,13 @@
 <title>CricScore — UI Inventory (static, non-interactive)</title>
 <style>
   :root{
-    --ink:#131316; --paper:#fff; --muted:#64748b; --line:#e2e8f0;
-    --carbon:#131316; --blue:#1d4ed8; --green:#15803d; --magenta:#ec008c;
+    --ink:#111822; --paper:#fff; --muted:#526580; --line:#dce2ea;
+    --carbon:#101a26; --blue:#0a57d0; --green:#15803d; --magenta:#ec008c;
     --crimson:#dc143c; --amber:#ffba08; --purple:#7b2cbf; --cyan:#00b4d8;
     --good:#14532d; --warn:#92400e; --locked:#e2e8f0;
   }
   *{box-sizing:border-box}
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f4f5f7;color:var(--ink)}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#eef2f7;color:var(--ink)}
   header{position:sticky;top:0;z-index:10;background:var(--carbon);color:#fff;padding:14px 20px}
   header h1{margin:0;font-size:18px;font-weight:900;letter-spacing:.5px}
   header p{margin:4px 0 0;font-size:12px;color:#cbd5e1}
@@ -206,15 +206,31 @@
   <h2>2 · Chrome kit</h2>
   <div class="sub"><code>lib/screens/widgets.dart</code> — the only chrome primitives. Every screen outside the score surface is built from these, and <code>tool/check-master.sh</code> fails on a stock <code>Card</code>, <code>ListTile</code>, <code>SwitchListTile</code> or tonal button in <code>lib/screens</code>.</div>
   <div class="grid">
-    <div class="card" data-tags="rectcard card plate inverted surface frame">
-      <h3>RectCard</h3><div class="id">widget.rectcard</div><div class="ref">lib/screens/widgets.dart · 12px radius, 1.5px surfaceOutline, no shadow</div>
+    <div class="card" data-tags="rectcard card plate inverted surface frame panel soft">
+      <h3>RectCard</h3><div class="id">widget.rectcard</div><div class="ref">lib/screens/widgets.dart · 18px radius, 1.5px surfaceOutline, no shadow</div>
       <div class="mock">
-        <div class="m-card"><div class="body"><b style="font-size:12px">Plain card</b><div class="m-sub">surface fill, square 12px frame, zero elevation</div></div></div>
+        <div class="m-card"><div class="body"><b style="font-size:12px">Plain card</b><div class="m-sub">surface fill, 18px frame, zero elevation</div></div></div>
         <div style="height:6px"></div>
         <div class="m-inv"><div class="lbl">INVERTED</div><div style="font-size:13px;font-weight:700">act-now plate</div></div>
       </div>
-      <p>One frame for every group: a roster, a settings group, a table. <code>inverted: true</code> flips to <code>primaryFill</code> / <code>onPrimaryFill</code> and is reserved for the one plate on a screen that means "this is your state" or "go" — the Home live card, the break summary, the result outcome. <code>padding: EdgeInsets.zero</code> clips, so a leading <code>SectionBand</code> inherits the corners.</p>
+      <p>One frame for every group: a roster, a settings group, a table. Two voices: the default is the framed card (1.5px <code>surfaceOutline</code>, the frame that survives noon), and <code>soft: true</code> is the panel (<code>surfaceTint</code> fill, 1px <code>borderRow</code>) for a secondary group inside a screen that already has frames. <code>inverted: true</code> flips to <code>primaryFill</code> / <code>onPrimaryFill</code> — black in day, white at night — and is reserved for the one plate on a screen that means "this is your state" or "go": the Home live card, the break summary, the result outcome. <code>padding: EdgeInsets.zero</code> clips, so a leading <code>SectionBand</code> inherits the corners.</p>
       <button class="copybtn" data-id="widget.rectcard">COPY ID</button>
+    </div>
+    <div class="card" data-tags="raisedplate edge depth bevel key plate neopop">
+      <h3>RaisedPlate</h3><div class="id">widget.raisedplate</div><div class="ref">lib/screens/widgets.dart · 3dp opaque edge</div>
+      <div class="mock">
+        <div style="background:#7C8794;border-radius:8px;padding:0 0 3px"><div style="background:#101A26;color:#fff;border-radius:8px;padding:12px;text-align:center;font-size:12px;font-weight:800">START NEW MATCH</div></div>
+        <div style="height:8px"></div>
+        <div style="background:#7C8794;border-radius:10px;padding:0 0 3px"><div style="background:#15803d;color:#fff;border-radius:10px;padding:10px;text-align:center;font-size:18px;font-weight:900">4</div></div>
+      </div>
+      <p>The whole of depth in the app: a face drawn over a 3dp band of <code>tokens.edgeOf(face)</code>, which mixes the face toward a mid-grey by <code>edgeMix</code>. Opaque by construction, so it survives sunlight where a shadow does not, and it mixes away from the face in both directions — a white plate at night gets a darker edge, a black plate in day a lighter one. Wraps the keypad key and the solid <code>RectBtn</code>; outline buttons stay flat. The band lives inside the control's fixed box, so a bevel never reflows a grid.</p>
+      <button class="copybtn" data-id="widget.raisedplate">COPY ID</button>
+    </div>
+    <div class="card" data-tags="statementtext slab result headline alfa">
+      <h3>StatementText</h3><div class="id">widget.statementtext</div><div class="ref">lib/screens/widgets.dart · Alfa Slab One, 30–34px</div>
+      <div class="mock"><div style="font-family:Georgia,serif;font-weight:700;font-size:22px;line-height:1.1;text-align:center">LIONS WON</div></div>
+      <p>One line per screen at most: the result headline and the match-over statement. The bundled slab face is the honest open stand-in for a heavy display serif — sports print, not luxury goods. Never body copy, never a numeral that changes while it is on screen; the score keeps the player's chosen preset.</p>
+      <button class="copybtn" data-id="widget.statementtext">COPY ID</button>
     </div>
     <div class="card" data-tags="rectappbar appbar title uppercase rule">
       <h3>RectAppBar</h3><div class="id">widget.rectappbar</div><div class="ref">lib/screens/widgets.dart · kToolbarHeight</div>

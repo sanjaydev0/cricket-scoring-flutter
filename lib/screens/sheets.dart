@@ -1209,10 +1209,11 @@ class _SquadMemberRow extends StatelessWidget {
     final played = _hasPlayed(store, id);
     return PlayerRow(
       name: store.playerName(id),
-      // A locked row always says why it will not respond.
-      subtitle: played
-          ? 'Already played — locked'
-          : (common ? 'Both XIs' : null),
+      // A locked row always says why it will not respond. The lock glyph
+      // already says "locked", so the subtitle does not repeat it — in a
+      // half-width XI column the longer string truncated to "Already
+      // played — lo…".
+      subtitle: played ? 'Already played' : (common ? 'Both XIs' : null),
       enabled: !played,
       onTap: null,
       trailing: SizedBox(

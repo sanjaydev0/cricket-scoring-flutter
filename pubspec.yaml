@@ -1,7 +1,7 @@
 name: cricket_scoring
 description: Gully Cricket Scorer - 100% offline, sunlight-optimized Flutter port.
 publish_to: 'none'
-version: 2.29.0+103
+version: 2.30.0+104
 
 environment:
   sdk: ^3.13.0
@@ -62,6 +62,20 @@ flutter:
     - family: Fjalla
       fonts:
         - asset: assets/fonts/Fjalla.ttf
+    # Chrome face: real weights, so the type ladder is not faux-bold. Score
+    # numerals keep their own single-weight families above.
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Inter-ExtraBold.ttf
+          weight: 800
 
 flutter_launcher_icons:
   android: true

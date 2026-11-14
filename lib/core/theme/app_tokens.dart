@@ -21,7 +21,7 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
     this.xl = 32.0,
     this.radiusSm = 8.0,
     this.radiusMd = 12.0,
-    this.radiusLg = 16.0,
+    this.radiusLg = 18.0,
   });
 
   @override
@@ -110,9 +110,47 @@ class DesignTokens extends ThemeExtension<DesignTokens> {
   /// Primary body ink: names, titles, values. Full contrast on [surface].
   final Color onSurface;
 
-  /// Secondary ink: subtitles, reasons, captions, empty-state body. A real
-  /// ink role, never `onSurface` multiplied by an alpha (Ink-Not-Tint Rule).
-  final Color mutedInk;
+  /// Ink step 90: a heading that wants to sit just under [onSurface] without
+  /// turning grey — table headers, sheet titles over a tinted band.
+  final Color ink90;
+
+  /// Ink step 70: subtitles, reasons, captions, empty-state body. A real ink
+  /// role, never `onSurface` multiplied by an alpha (Ink-Not-Tint Rule).
+  final Color ink70;
+
+  /// Ink step 40: faint marks only — an inactive glyph, a dashed placeholder,
+  /// a "did not bat" dash. Never body copy: 2.9:1 on paper.
+  final Color ink40;
+
+  /// Secondary ink under its historical name. Aliases [ink70] so the ladder
+  /// has one set of values and the Ink-Not-Tint Rule has one implementation.
+  Color get mutedInk => ink70;
+
+  /// Tinted card, section band and raised panel fill. One step off [surface],
+  /// always opaque: a wash built from alpha is a smudge in direct sun.
+  final Color surfaceTint;
+
+  /// The single accent: selection, active navigation, links, focus rings.
+  /// Never a page wash, never a cricket event, never the "go" plate.
+  final Color accent;
+
+  /// Ink on [accent]. Travels with the fill so contrast is not re-derived.
+  final Color onAccent;
+
+  /// Solid fill behind a selected row when the row must not become a
+  /// [primaryFill] slab — a lighter accent step, still fully opaque.
+  final Color accentWash;
+
+  /// The neutral a raised control's edge mixes toward, and how far. Mid-grey on
+  /// purpose: an edge mixes *away* from its face in both directions, so a white
+  /// plate on black gets a darker edge and a black plate on paper a lighter one.
+  final Color edgeShade;
+  final double edgeMix;
+
+  /// The solid edge under a raised control: the face colour mixed toward
+  /// [edgeShade] by [edgeMix]. Opaque by construction — an alpha edge would
+  /// show whatever is behind it and vanish at 10,000 lux.
+  Color edgeOf(Color face) => Color.lerp(face, edgeShade, edgeMix)!;
 
   const DesignTokens({
     required this.primaryFill,
@@ -127,41 +165,67 @@ class DesignTokens extends ThemeExtension<DesignTokens> {
     required this.scaffoldBg,
     required this.surface,
     required this.onSurface,
-    required this.mutedInk,
+    required this.ink90,
+    required this.ink70,
+    required this.ink40,
+    required this.surfaceTint,
+    required this.accent,
+    required this.onAccent,
+    required this.accentWash,
+    required this.edgeShade,
+    required this.edgeMix,
   });
 
-  /// Paper theme: near-black structure, slate-filled locked rows, deep inks.
+  /// Paper theme: a cool grey-blue canvas under white cards, cool near-black
+  /// ink and plate, one deep blue accent.
   static const DesignTokens light = DesignTokens(
-    primaryFill: Color(0xFF131316),
+    primaryFill: Color(0xFF101A26),
     onPrimaryFill: Colors.white,
-    surfaceOutline: Color(0xFF0F172A),
-    borderRow: Color(0xFFCBD5E1),
-    lockedFill: Color(0xFFE2E8F0),
-    lockedInk: Color(0xFF0F172A),
+    surfaceOutline: Color(0xFF16202C),
+    borderRow: Color(0xFFDCE2EA),
+    lockedFill: Color(0xFFE7ECF3),
+    lockedInk: Color(0xFF111822),
     statGoodInk: Color(0xFF14532D),
     statGoodFill: Color(0xFFDCFCE7),
     statWarnInk: Color(0xFF92400E),
-    scaffoldBg: Color(0xFFF3F4F6),
+    scaffoldBg: Color(0xFFEEF2F7),
     surface: Colors.white,
-    onSurface: Color(0xFF0A0A0A),
-    mutedInk: Color(0xFF475569),
+    onSurface: Color(0xFF111822),
+    ink90: Color(0xFF2A3441),
+    ink70: Color(0xFF526580),
+    ink40: Color(0xFF8A99AD),
+    surfaceTint: Color(0xFFF6F8FB),
+    accent: Color(0xFF0A57D0),
+    onAccent: Colors.white,
+    accentWash: Color(0xFFE5F0FF),
+    edgeShade: Color(0xFF7C8794),
+    edgeMix: 0.40,
   );
 
-  /// Night theme: the same roles, flipped so nothing turns into a light slab.
+  /// Night theme: pure black canvas, panels a shade above it, white at solid
+  /// ink steps, the same accent lifted so it clears 7:1 on black.
   static const DesignTokens dark = DesignTokens(
-    primaryFill: Color(0xFFF2F2F2),
+    primaryFill: Color(0xFFFFFFFF),
     onPrimaryFill: Color(0xFF0A0A0A),
-    surfaceOutline: Color(0xFFE2E8F0),
-    borderRow: Color(0xFF3F3F46),
+    surfaceOutline: Color(0xFF4D4D4D),
+    borderRow: Color(0xFF2A2A2D),
     lockedFill: Color(0xFF24242A),
     lockedInk: Color(0xFFE8E8EC),
     statGoodInk: Color(0xFF6EE7A0),
     statGoodFill: Color(0xFF0B2A18),
     statWarnInk: Color(0xFFFCD34D),
-    scaffoldBg: Color(0xFF09090B),
-    surface: Color(0xFF141417),
-    onSurface: Color(0xFFFAFAFA),
-    mutedInk: Color(0xFFA1A1AA),
+    scaffoldBg: Color(0xFF000000),
+    surface: Color(0xFF161517),
+    onSurface: Color(0xFFFFFFFF),
+    ink90: Color(0xFFE6E6E6),
+    ink70: Color(0xFFB3B3B3),
+    ink40: Color(0xFF6E6E6E),
+    surfaceTint: Color(0xFF1F1E21),
+    accent: Color(0xFF4C9AFF),
+    onAccent: Color(0xFF0A0A0A),
+    accentWash: Color(0xFF10233F),
+    edgeShade: Color(0xFF8A8A8E),
+    edgeMix: 0.46,
   );
 
   @override
@@ -178,7 +242,15 @@ class DesignTokens extends ThemeExtension<DesignTokens> {
     Color? scaffoldBg,
     Color? surface,
     Color? onSurface,
-    Color? mutedInk,
+    Color? ink90,
+    Color? ink70,
+    Color? ink40,
+    Color? surfaceTint,
+    Color? accent,
+    Color? onAccent,
+    Color? accentWash,
+    Color? edgeShade,
+    double? edgeMix,
   }) {
     return DesignTokens(
       primaryFill: primaryFill ?? this.primaryFill,
@@ -193,7 +265,15 @@ class DesignTokens extends ThemeExtension<DesignTokens> {
       scaffoldBg: scaffoldBg ?? this.scaffoldBg,
       surface: surface ?? this.surface,
       onSurface: onSurface ?? this.onSurface,
-      mutedInk: mutedInk ?? this.mutedInk,
+      ink90: ink90 ?? this.ink90,
+      ink70: ink70 ?? this.ink70,
+      ink40: ink40 ?? this.ink40,
+      surfaceTint: surfaceTint ?? this.surfaceTint,
+      accent: accent ?? this.accent,
+      onAccent: onAccent ?? this.onAccent,
+      accentWash: accentWash ?? this.accentWash,
+      edgeShade: edgeShade ?? this.edgeShade,
+      edgeMix: edgeMix ?? this.edgeMix,
     );
   }
 
@@ -213,7 +293,15 @@ class DesignTokens extends ThemeExtension<DesignTokens> {
       scaffoldBg: Color.lerp(scaffoldBg, other.scaffoldBg, t)!,
       surface: Color.lerp(surface, other.surface, t)!,
       onSurface: Color.lerp(onSurface, other.onSurface, t)!,
-      mutedInk: Color.lerp(mutedInk, other.mutedInk, t)!,
+      ink90: Color.lerp(ink90, other.ink90, t)!,
+      ink70: Color.lerp(ink70, other.ink70, t)!,
+      ink40: Color.lerp(ink40, other.ink40, t)!,
+      surfaceTint: Color.lerp(surfaceTint, other.surfaceTint, t)!,
+      accent: Color.lerp(accent, other.accent, t)!,
+      onAccent: Color.lerp(onAccent, other.onAccent, t)!,
+      accentWash: Color.lerp(accentWash, other.accentWash, t)!,
+      edgeShade: Color.lerp(edgeShade, other.edgeShade, t)!,
+      edgeMix: edgeMix + (other.edgeMix - edgeMix) * t,
     );
   }
 }

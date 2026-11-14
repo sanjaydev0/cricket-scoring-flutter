@@ -103,6 +103,35 @@ void main() {
     expect(light.statGoodInk, isNot(dark.statGoodInk));
     expect(light.statWarnInk, isNot(dark.statWarnInk));
     expect(light.surfaceOutline, isNot(dark.surfaceOutline));
+    expect(light.scaffoldBg, isNot(dark.scaffoldBg));
+    expect(light.accent, isNot(dark.accent));
+    expect(light.surfaceTint, isNot(dark.surfaceTint));
+    expect(light.ink70, isNot(dark.ink70));
+    expect(light.mutedInk, light.ink70, reason: 'mutedInk is ink70');
+  });
+
+  test('the night canvas is pure black and the day canvas is not', () {
+    final light = UmpireTheme.light().extension<DesignTokens>()!;
+    final dark = UmpireTheme.dark().extension<DesignTokens>()!;
+    expect(dark.scaffoldBg, const Color(0xFF000000));
+    expect(light.scaffoldBg, isNot(const Color(0xFF000000)));
+  });
+
+  test('the depth edge is opaque and reads against its own face', () {
+    for (final t in [
+      UmpireTheme.light().extension<DesignTokens>()!,
+      UmpireTheme.dark().extension<DesignTokens>()!,
+    ]) {
+      for (final face in [t.surfaceTint, t.primaryFill, t.accent]) {
+        final edge = t.edgeOf(face);
+        expect(edge.a, 1.0, reason: 'an edge is a solid colour, not an alpha');
+        expect(
+          edge,
+          isNot(face),
+          reason: 'an edge that matches its face is flat',
+        );
+      }
+    }
   });
 
   group('the chrome kit', () {
@@ -183,7 +212,12 @@ void main() {
       final track = tester.widget<AnimatedContainer>(
         find.byType(AnimatedContainer),
       );
-      expect((track.decoration! as BoxDecoration).color, tokens.primaryFill);
+      expect(track.decoration! as BoxDecoration, isNotNull);
+      expect(
+        (track.decoration! as BoxDecoration).color,
+        tokens.accent,
+        reason: 'an on toggle is the accent, not the black plate',
+      );
     });
 
     testWidgets('a section band is a solid slab, not a grey caption', (

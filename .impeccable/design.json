@@ -8,8 +8,8 @@
       "primary-fill": {
         "role": "primary",
         "displayName": "Primary Fill",
-        "canonical": "#131316",
-        "dark": "#F2F2F2",
+        "canonical": "#101A26",
+        "dark": "#FFFFFF",
         "token": "primaryFill",
         "note": "The chosen/go fill: primary buttons, selected name rows. Near-black on paper, near-white at night."
       },
@@ -23,23 +23,23 @@
       "surface-outline": {
         "role": "border",
         "displayName": "Structural Border",
-        "canonical": "#0F172A",
-        "dark": "#E2E8F0",
+        "canonical": "#16202C",
+        "dark": "#4D4D4D",
         "token": "surfaceOutline",
         "note": "1.5px, full opacity, on cards, tiles, sections and outline buttons."
       },
       "border-row": {
         "role": "border",
         "displayName": "Row Divider",
-        "canonical": "#CBD5E1",
-        "dark": "#3F3F46",
+        "canonical": "#DCE2EA",
+        "dark": "#2A2A2D",
         "token": "borderRow",
         "note": "1px, full opacity. Never alpha-blended."
       },
       "locked-fill": {
         "role": "neutral",
         "displayName": "Locked Fill",
-        "canonical": "#E2E8F0",
+        "canonical": "#E7ECF3",
         "dark": "#24242A",
         "token": "lockedFill",
         "note": "Solid fill behind a locked/disabled row. Replaces every opacity-based disabled state."
@@ -47,9 +47,72 @@
       "locked-ink": {
         "role": "neutral",
         "displayName": "Locked Ink",
-        "canonical": "#0F172A",
+        "canonical": "#111822",
         "dark": "#E8E8EC",
         "token": "lockedInk"
+      },
+      "ink-90": {
+        "role": "neutral",
+        "displayName": "Ink 90",
+        "canonical": "#2A3441",
+        "dark": "#E6E6E6",
+        "token": "ink90",
+        "note": "The second step of the ink ladder: table headers, sheet titles."
+      },
+      "ink-70": {
+        "role": "neutral",
+        "displayName": "Ink 70",
+        "canonical": "#526580",
+        "dark": "#B3B3B3",
+        "token": "ink70",
+        "note": "Secondary ink: subtitles, reasons, captions. mutedInk aliases this."
+      },
+      "ink-40": {
+        "role": "neutral",
+        "displayName": "Ink 40",
+        "canonical": "#8A99AD",
+        "dark": "#6E6E6E",
+        "token": "ink40",
+        "note": "Faint marks only, 2.9:1 on paper. Never body copy."
+      },
+      "surface-tint": {
+        "role": "neutral",
+        "displayName": "Surface Tint",
+        "canonical": "#F6F8FB",
+        "dark": "#1F1E21",
+        "token": "surfaceTint",
+        "note": "Tinted panel and raised group fill, one opaque step off surface."
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Accent",
+        "canonical": "#0A57D0",
+        "dark": "#4C9AFF",
+        "token": "accent",
+        "note": "The single accent: selection, active navigation, links, focus rings. Never a page wash, never the primary plate."
+      },
+      "on-accent": {
+        "role": "on-primary",
+        "displayName": "On Accent",
+        "canonical": "#FFFFFF",
+        "dark": "#0A0A0A",
+        "token": "onAccent"
+      },
+      "accent-wash": {
+        "role": "primary",
+        "displayName": "Accent Wash",
+        "canonical": "#E5F0FF",
+        "dark": "#10233F",
+        "token": "accentWash",
+        "note": "Solid fill behind a selected row that must not become a primaryFill plate."
+      },
+      "edge-shade": {
+        "role": "neutral",
+        "displayName": "Edge Shade",
+        "canonical": "#7C8794",
+        "dark": "#8A8A8E",
+        "token": "edgeShade",
+        "note": "Mid-grey the 3dp raised edge mixes toward. Opaque, never an alpha."
       },
       "stat-good-ink": {
         "role": "tertiary",
@@ -169,9 +232,9 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Every confirm/start action. primaryFill slab, onPrimaryFill w800 label.",
+      "description": "Every confirm/start action. primaryFill plate on a 3dp opaque edge, onPrimaryFill w800 label.",
       "html": "<button class=\"ds-btn-primary\">START NEW MATCH</button>",
-      "css": ".ds-btn-primary { background:var(--primary-fill,#131316); color:var(--on-primary-fill,#fff); border:none; border-radius:8px; min-width:64px; min-height:52px; padding:12px 16px; font-family:Roboto,system-ui,sans-serif; font-weight:800; font-size:15px; letter-spacing:0.5px; cursor:pointer; } .ds-btn-primary:active { background:#000; } .ds-btn-primary:focus-visible { outline:3px solid #1D4ED8; outline-offset:2px; }"
+      "css": ".ds-btn-primary { background:var(--primary-fill,#101A26); color:var(--on-primary-fill,#fff); border:none; border-radius:8px; min-width:64px; min-height:52px; padding:12px 16px; font-family:Inter,system-ui,sans-serif; font-weight:800; font-size:15px; letter-spacing:0.2px; cursor:pointer; box-shadow:0 3px 0 var(--edge-shade,#7C8794); } .ds-btn-primary:active { background:#000; } .ds-btn-primary:focus-visible { outline:3px solid var(--accent,#0A57D0); outline-offset:2px; }"
     },
     {
       "name": "Secondary Button",
@@ -179,7 +242,7 @@
       "refersTo": "button-secondary",
       "description": "Outline alternative for the second action in a pair. 1.5px structural border, never a 2px one.",
       "html": "<button class=\"ds-btn-secondary\">RESUME • BLUE 84/2</button>",
-      "css": ".ds-btn-secondary { background:var(--surface,#fff); color:var(--on-surface,#0A0A0A); border:1.5px solid var(--surface-outline,#0F172A); border-radius:8px; min-height:52px; padding:12px 16px; font-family:Roboto,system-ui,sans-serif; font-weight:800; font-size:15px; cursor:pointer; } .ds-btn-secondary:active { background:#E2E8F0; } .ds-btn-secondary:focus-visible { outline:3px solid #1D4ED8; outline-offset:2px; }"
+      "css": ".ds-btn-secondary { background:var(--surface,#fff); color:var(--on-surface,#111822); border:1.5px solid var(--surface-outline,#16202C); border-radius:8px; min-height:52px; padding:12px 16px; font-family:Inter,system-ui,sans-serif; font-weight:800; font-size:15px; cursor:pointer; } .ds-btn-secondary:active { background:#E7ECF3; } .ds-btn-secondary:focus-visible { outline:3px solid #0A57D0; outline-offset:2px; }"
     },
     {
       "name": "Danger Button",
@@ -187,7 +250,7 @@
       "refersTo": "button-danger",
       "description": "One meaning only: this destroys something. Used by ABANDON MATCH and archive delete.",
       "html": "<button class=\"ds-btn-danger\">ABANDON MATCH</button>",
-      "css": ".ds-btn-danger { background:#B91C1C; color:#fff; border:none; border-radius:8px; min-height:52px; padding:12px 16px; font-family:Roboto,system-ui,sans-serif; font-weight:800; font-size:15px; cursor:pointer; }"
+      "css": ".ds-btn-danger { background:#B91C1C; color:#fff; border:none; border-radius:8px; min-height:52px; padding:12px 16px; font-family:Inter,system-ui,sans-serif; font-weight:800; font-size:15px; cursor:pointer; }"
     },
     {
       "name": "Keypad Key",
@@ -195,7 +258,7 @@
       "refersTo": "keypad-key",
       "description": "72dp rapid-input key: big numeral, 9px caption, instant darkening press state.",
       "html": "<button class=\"ds-key\"><span class=\"ds-key-num\">4</span><span class=\"ds-key-sub\">FOUR</span></button>",
-      "css": ".ds-key { background:#15803D; color:#fff; border:1.5px solid rgba(0,0,0,0.24); border-radius:14px; height:72px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; font-family:Roboto,system-ui,sans-serif; cursor:pointer; } .ds-key-num { font-size:24px; font-weight:900; line-height:1; } .ds-key-sub { font-size:9px; font-weight:800; } .ds-key:active { background:#0f5c2b; } .ds-key:focus-visible { outline:3px solid #131316; outline-offset:2px; }"
+      "css": ".ds-key { background:#15803D; color:#fff; border:1.5px solid rgba(0,0,0,0.24); border-radius:14px; height:72px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; font-family:Inter,system-ui,sans-serif; cursor:pointer; } .ds-key-num { font-size:24px; font-weight:900; line-height:1; } .ds-key-sub { font-size:9px; font-weight:800; } .ds-key:active { background:#0f5c2b; } .ds-key:focus-visible { outline:3px solid #0A57D0; outline-offset:2px; }"
     },
     {
       "name": "Name Row",
@@ -203,7 +266,7 @@
       "refersTo": "name-row",
       "description": "The only way a person is drawn. 48dp target, name w800, subtitle in onSurfaceVariant. Selected = solid primaryFill slab. Locked = solid lockedFill with a lock glyph, never a faded row.",
       "html": "<div class=\"ds-row\"><div><div class=\"ds-row-name\">Ravi Patel</div><div class=\"ds-row-sub\">Right-hand bat • Off spin</div></div><span class=\"ds-row-dot\"></span></div><div class=\"ds-row ds-row--sel\"><div><div class=\"ds-row-name\">Rohit Sharma</div><div class=\"ds-row-sub\">3 matches</div></div><span class=\"ds-row-dot ds-row-dot--on\"></span></div><div class=\"ds-row ds-row--locked\"><div><div class=\"ds-row-name\">Sanjay</div><div class=\"ds-row-sub\">just bowled</div></div><span class=\"ds-row-lock\">&#128274;</span></div>",
-      "css": ".ds-row { display:flex; align-items:center; justify-content:space-between; min-height:48px; padding:9px 10px; border-bottom:1px solid var(--border-row,#CBD5E1); font-family:Roboto,system-ui,sans-serif; cursor:pointer; } .ds-row-name { font-size:14px; font-weight:800; color:var(--on-surface,#0A0A0A); } .ds-row-sub { font-size:11px; font-weight:600; color:var(--on-surface-variant,#475569); } .ds-row--sel { background:var(--primary-fill,#131316); border-bottom-color:var(--primary-fill,#131316); } .ds-row--sel .ds-row-name, .ds-row--sel .ds-row-sub { color:var(--on-primary-fill,#fff); } .ds-row--locked { background:var(--locked-fill,#E2E8F0); color:var(--locked-ink,#0F172A); } .ds-row--locked .ds-row-name, .ds-row--locked .ds-row-sub { color:var(--locked-ink,#0F172A); } .ds-row-dot { width:20px; height:20px; border-radius:50%; border:2px solid #475569; } .ds-row-dot--on { border-color:#fff; background:#fff; } .ds-row-lock { font-size:12px; }"
+      "css": ".ds-row { display:flex; align-items:center; justify-content:space-between; min-height:48px; padding:9px 10px; border-bottom:1px solid var(--border-row,#DCE2EA); font-family:Inter,system-ui,sans-serif; cursor:pointer; } .ds-row-name { font-size:14px; font-weight:800; color:var(--on-surface,#111822); } .ds-row-sub { font-size:11px; font-weight:600; color:var(--on-surface-variant,#526580); } .ds-row--sel { background:var(--primary-fill,#101A26); border-bottom-color:var(--primary-fill,#101A26); } .ds-row--sel .ds-row-name, .ds-row--sel .ds-row-sub { color:var(--on-primary-fill,#fff); } .ds-row--locked { background:var(--locked-fill,#E7ECF3); color:var(--locked-ink,#111822); } .ds-row--locked .ds-row-name, .ds-row--locked .ds-row-sub { color:var(--locked-ink,#111822); } .ds-row-dot { width:20px; height:20px; border-radius:50%; border:2px solid #526580; } .ds-row-dot--on { border-color:#fff; background:#fff; } .ds-row-lock { font-size:12px; }"
     },
     {
       "name": "Bento Tile",
@@ -211,7 +274,7 @@
       "refersTo": "card",
       "description": "Compact state-first control tile: 10px w900 label in onSurfaceVariant, control beneath. Two sit side by side and stack below 360dp.",
       "html": "<div class=\"ds-tile\"><span class=\"ds-tile-label\">OVERS</span><div class=\"ds-tile-value\">- 6 +</div></div>",
-      "css": ".ds-tile { background:var(--surface,#fff); border:1.5px solid var(--surface-outline,#0F172A); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:6px; } .ds-tile-label { font-family:Roboto,system-ui,sans-serif; font-size:10px; font-weight:900; letter-spacing:1.2px; color:var(--on-surface-variant,#475569); } .ds-tile-value { font-family:Roboto,system-ui,sans-serif; font-size:26px; font-weight:900; text-align:center; color:var(--on-surface,#0A0A0A); }"
+      "css": ".ds-tile { background:var(--surface,#fff); border:1.5px solid var(--surface-outline,#16202C); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:6px; } .ds-tile-label { font-family:Inter,system-ui,sans-serif; font-size:10px; font-weight:900; letter-spacing:1.2px; color:var(--on-surface-variant,#526580); } .ds-tile-value { font-family:Inter,system-ui,sans-serif; font-size:26px; font-weight:900; text-align:center; color:var(--on-surface,#111822); }"
     },
     {
       "name": "Rule Chip",
@@ -219,7 +282,7 @@
       "refersTo": "chip",
       "description": "Two-state rule toggle. Active is a saturated primary fill (never near-black); inactive is a surface fill with a 1.5px structural border. The state is always written out.",
       "html": "<span class=\"ds-chip ds-chip--on\">FREE HIT<br>ON</span><span class=\"ds-chip\">WIDE<br>+0</span>",
-      "css": ".ds-chip { display:inline-block; min-height:44px; padding:6px 8px; border:1.5px solid var(--surface-outline,#0F172A); border-radius:8px; background:var(--surface,#fff); color:var(--on-surface,#0A0A0A); font-family:Roboto,system-ui,sans-serif; font-size:11px; font-weight:900; line-height:1.2; } .ds-chip--on { background:var(--primary,#1D4ED8); border-color:var(--primary,#1D4ED8); color:#fff; }"
+      "css": ".ds-chip { display:inline-block; min-height:44px; padding:6px 8px; border:1.5px solid var(--surface-outline,#16202C); border-radius:8px; background:var(--surface,#fff); color:var(--on-surface,#111822); font-family:Inter,system-ui,sans-serif; font-size:11px; font-weight:900; line-height:1.2; } .ds-chip--on { background:var(--primary,#1D4ED8); border-color:var(--primary,#1D4ED8); color:#fff; }"
     },
     {
       "name": "Ball Badge",
@@ -227,7 +290,7 @@
       "refersTo": "card",
       "description": "36dp solid circle, no border or glow. Colour alone carries the event.",
       "html": "<div class=\"ds-balls\"><span class=\"ds-ball ds-ball--w\">W+2</span><span class=\"ds-ball ds-ball--six\">6</span><span class=\"ds-ball ds-ball--four\">4</span><span class=\"ds-ball ds-ball--wide\">WD</span><span class=\"ds-ball ds-ball--dot\">0</span></div>",
-      "css": ".ds-balls { display:flex; gap:6px; } .ds-ball { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:Roboto,system-ui,sans-serif; font-weight:900; font-size:12px; } .ds-ball--w { background:#DC143C; color:#fff; font-size:10px; } .ds-ball--six { background:#EC008C; color:#fff; } .ds-ball--four { background:#15803D; color:#fff; } .ds-ball--wide { background:#FFBA08; color:#000; } .ds-ball--dot { background:#131316; color:#fff; }"
+      "css": ".ds-balls { display:flex; gap:6px; } .ds-ball { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:Inter,system-ui,sans-serif; font-weight:900; font-size:12px; } .ds-ball--w { background:#DC143C; color:#fff; font-size:10px; } .ds-ball--six { background:#EC008C; color:#fff; } .ds-ball--four { background:#15803D; color:#fff; } .ds-ball--wide { background:#FFBA08; color:#000; } .ds-ball--dot { background:#131316; color:#fff; }"
     },
     {
       "name": "Derived Figure",
@@ -243,7 +306,7 @@
       "refersTo": "card",
       "description": "Umpire Pro preset hero: team chip, 68px tabular numerals, hairline, three-up stat row.",
       "html": "<div class=\"ds-hero\"><div class=\"ds-hero-team\"><span class=\"ds-dot\"></span>GULLY KINGS</div><div class=\"ds-hero-score\">184<span class=\"ds-hero-slash\">/</span>3</div><div class=\"ds-hero-rule\"></div><div class=\"ds-hero-stats\"><div><span class=\"ds-stat-label\">OVERS</span><span class=\"ds-stat-value\">16.4/20</span></div><div><span class=\"ds-stat-label\">CRR</span><span class=\"ds-stat-value\">11.04</span></div><div><span class=\"ds-stat-label\">EXTRAS</span><span class=\"ds-stat-value\">7</span></div></div></div>",
-      "css": ".ds-hero { background:#1D4ED8; border-radius:16px; border:1.5px solid #0F172A; padding:16px 20px; text-align:center; color:#fff; font-family:Roboto,system-ui,sans-serif; } .ds-hero-team { display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,0.14); border-radius:20px; padding:6px 16px; font-size:13px; font-weight:800; letter-spacing:1.5px; } .ds-dot { width:12px; height:12px; border-radius:50%; background:#22D3EE; border:1px solid rgba(0,0,0,0.26); } .ds-hero-score { font-size:68px; font-weight:900; line-height:1.05; font-variant-numeric:tabular-nums; margin:6px 0; } .ds-hero-slash { color:rgba(255,255,255,0.55); } .ds-hero-rule { height:1px; background:rgba(255,255,255,0.25); margin:6px 0; } .ds-hero-stats { display:flex; justify-content:space-evenly; } .ds-hero-stats > div { display:flex; flex-direction:column; gap:2px; } .ds-stat-label { font-size:10px; font-weight:800; letter-spacing:2px; color:rgba(255,255,255,0.7); } .ds-stat-value { font-size:18px; font-weight:900; }"
+      "css": ".ds-hero { background:#1D4ED8; border-radius:18px; border:1.5px solid #16202C; padding:16px 20px; text-align:center; color:#fff; font-family:Inter,system-ui,sans-serif; } .ds-hero-team { display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,0.14); border-radius:20px; padding:6px 16px; font-size:13px; font-weight:800; letter-spacing:1.5px; } .ds-dot { width:12px; height:12px; border-radius:50%; background:#22D3EE; border:1px solid rgba(0,0,0,0.26); } .ds-hero-score { font-size:68px; font-weight:900; line-height:1.05; font-variant-numeric:tabular-nums; margin:6px 0; } .ds-hero-slash { color:rgba(255,255,255,0.55); } .ds-hero-rule { height:1px; background:rgba(255,255,255,0.25); margin:6px 0; } .ds-hero-stats { display:flex; justify-content:space-evenly; } .ds-hero-stats > div { display:flex; flex-direction:column; gap:2px; } .ds-stat-label { font-size:10px; font-weight:800; letter-spacing:2px; color:rgba(255,255,255,0.7); } .ds-stat-value { font-size:18px; font-weight:900; }"
     },
     {
       "name": "Card",
@@ -251,7 +314,7 @@
       "refersTo": "card",
       "description": "Structural-bordered surface, 16px corner, elevation 2 with no visible shadow. Border 1.5px at full opacity so it still reads in sunlight.",
       "html": "<div class=\"ds-card\">Card content</div>",
-      "css": ".ds-card { background:var(--surface,#fff); color:var(--on-surface,#0A0A0A); border:1.5px solid var(--surface-outline,#0F172A); border-radius:16px; padding:16px; font-family:Roboto,system-ui,sans-serif; box-shadow:0 1px 2px rgba(0,0,0,0.06); }"
+      "css": ".ds-card { background:var(--surface,#fff); color:var(--on-surface,#111822); border:1.5px solid var(--surface-outline,#16202C); border-radius:18px; padding:16px; font-family:Inter,system-ui,sans-serif; }"
     }
   ],
   "narrative": {
@@ -295,9 +358,24 @@
         "section": "typography"
       },
       {
-        "name": "The Border-Not-Shadow Rule",
-        "body": "A new surface gets a border before it gets a shadow. Structural borders are 1.5px solid surfaceOutline; row rules are 1px solid borderRow. Nothing in this app is distinguished by blur.",
+        "name": "The Edge-Not-Shadow Rule",
+        "body": "A new surface gets a border or an edge before it gets a shadow. Structural frames are 1.5px surfaceOutline; row rules are 1px borderRow; a raised control sits on a 3dp opaque band of tokens.edgeOf(face). Nothing in this app is distinguished by blur, glow or a drop shadow, because sunlight erases all three.",
         "section": "elevation"
+      },
+      {
+        "name": "The Two Faces Rule",
+        "body": "One system, two faces. Day is a cool blue-grey paper instrument (white cards on #EEF2F7, cool charcoal ink). Night is the same instrument after dark (pure #000000 canvas, #161517 panels, white at solid ink steps). A role either flips value or keeps it; a screen never knows which face it is on.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Accent Rule",
+        "body": "There is exactly one accent, and it marks where you are and what is active: the selected tab, the focused field, a link, an on toggle. It is never a page wash, never a card fill, never a cricket event, and never the primary plate — that stays primaryFill, black in day and white at night.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Ladder Rule",
+        "body": "Three ink steps, each a solid colour defined for both faces: onSurface, ink90, ink70, ink40. mutedInk aliases ink70 so there is one ladder to retune. Step down the ladder to reduce emphasis; never multiply an ink by an alpha.",
+        "section": "typography"
       },
       {
         "name": "The Single-Column-Of-Content Rule",

@@ -1,6 +1,6 @@
 ---
 name: CricScore
-description: Offline gully-cricket umpire scorer — daylight-first instrument UI for a phone held one-handed in direct sun.
+description: Offline gully-cricket umpire scorer — a daylight-first instrument with two faces: a cool blue-grey paper day and a pure-black night, one deep blue accent, real type weights, and depth drawn as a solid edge.
 ---
 
 # Design System: CricScore
@@ -22,93 +22,96 @@ at 7 (press overlays and celebration tints only); `tool/check-master.sh` fails
 the release if it grows. Raw hex is legal only in `theme.dart` (preset registry)
 and `app_tokens.dart` (role definitions).
 
-Both themes ship. Dark mode is a user setting (`store.themeId`), so every role
-carries a light and a dark value and every widget must read the role. A rule
-that only works on paper is a broken rule.
-
-**The preset boundary.** A `StylePreset` may own exactly six things: `heroBg`,
-`heroFg`, `keyDefault`, `keyFg`, `keyRadius`, `stripBg`. Nothing outside
-`scoreboard.dart` and the keypad may read a preset — plus the settings style
-picker, which has to show a swatch of the preset it selects. Picking *Game Boy*
-recolours the score tile and the keys; it never turns the club roster green. This
-is what keeps seven arcade presets compatible with one calm, modern chrome.
+**The Two Faces Rule.** The app has one system and two faces. Day is a cool
+blue-grey paper instrument: white cards on a `#EEF2F7` canvas, cool charcoal
+ink, one deep blue accent. Night is the same instrument after dark: a pure
+`#000000` canvas, panels one shade above it, white at solid ink steps, and the
+same blue lifted until it clears 7:1 on black. Nothing is designed twice. A role
+either flips value or keeps it, and a screen never knows which face it is on.
 
 ## 1. Core mandate: an instrument, in direct sunlight
 
-CricScore is an offline-first outdoor utility, operated one-handed, at 10,000+
-lux, by someone who is also watching a cricket match. The design exists to make
-one glance sufficient.
+CricScore is held one-handed at a boundary rope, at noon, by someone who is also
+watching a cricket ball. That is the whole brief. Every rule below is downstream
+of it, and **the sunlight mandate outranks both references this system was
+drawn from**: a soft, low-contrast surface that looks expensive on a desktop
+monitor is unreadable at 10,000 lux, so where a reference asks for softness the
+answer here is a solid colour, a solid edge or a written word.
 
-**Operate, not Persuade.** No marketing chrome, no hero padding, no drop
-shadows, no gradients, no backdrop blur, no hover lifts, no runtime font or CDN
-fetch. Nothing in this app sells anything. There is no network layer at all:
-the live-rooms/viewer feature was removed in 2.27.0 and must not return without
-a design review.
+Three consequences:
 
-**The Bright-Neutral Sunlight Rule.** Pure white everywhere halates in midday
-sun, and grey-on-grey disappears. Light mode therefore pairs a **bright neutral
-scaffold** (`scaffoldBg`, `#F3F4F6`) with **pure white cards** (`surface`,
-`#FFFFFF`). Cards separate by luminance first and border second. Every active
-fill is a solid, saturated colour carrying white or near-black ink — no pastels,
-no low-alpha tint as the only signal.
+1. **Contrast is a hard floor, not a taste.** Body ink is at least 4.5:1 on its
+   own fill; a 12px badge numeral at least 3:1; nothing load-bearing is ever
+   below 2.9:1. Those numbers are why several roles exist at all.
+2. **State is never colour alone.** A locked row says why, a chip says `ON`, a
+   selected row carries a filled mark. Colour is the second signal, never the
+   only one.
+3. **Depth is drawn, never simulated.** A shadow is the first thing sunlight
+   erases and the first thing a mid-range GPU pays for. This app draws edges.
 
-**The Locked-Not-Faded Rule.** Never express "disabled", "locked", "already
-played" or "just bowled" with opacity. A 45%-alpha name is a smudge in daylight.
-Locked rows get a solid `lockedFill`, full-contrast `lockedInk`, an explicit
-lock glyph, and the subtitle says why in words.
-
-**The Ink-Not-Tint Rule.** Body copy, captions and subtitles use a real ink
-(`onSurface`, `mutedInk`, `lockedInk`), never `onSurface` with an alpha
-multiplier. Opacity on white ink over a saturated fill (hierarchy inside a hero
-tile) is allowed; opacity on dark ink over a light surface is not.
-
-**The Hierarchy Rule.** Passive containers and interactive controls never carry
-the same visual weight. Cards frame content quietly — surface fill, 1.5px
-border, generous padding. Buttons, keys and active chips look tactile — solid
-fill, full-contrast ink, decisive radius.
+The app is 100% offline: no network layer, no runtime font fetch, no CDN asset,
+no live room. Every font and sound is bundled.
 
 ## 2. Colour roles
 
 ### Structure
 
-| Role | Means | Paper | Night |
+| Role | Means | Day | Night |
 |---|---|---|---|
-| `scaffoldBg` | the app canvas behind cards | `#F3F4F6` | `#09090B` |
-| `surface` | card, sheet and uncommitted-control fill | `#FFFFFF` | `#141417` |
-| `primaryFill` | the "chosen / go" fill: primary buttons, selected rows | `#131316` | `#F2F2F2` |
-| `onPrimaryFill` | ink on `primaryFill` | white | near-black |
-| `onSurface` | primary body ink: names, titles, values | `#0A0A0A` | `#FAFAFA` |
-| `mutedInk` | secondary ink: subtitles, reasons, captions | `#475569` | `#A1A1AA` |
-| `surfaceOutline` | 1.5px structural border on a card, tile, section or outline button | near-black | near-white |
-| `borderRow` | 1px divider between rows of one table/list, 100% opacity | slate | graphite |
-| `lockedFill` | solid fill behind a locked/disabled row or key | pale slate | charcoal |
-| `lockedInk` | ink on `lockedFill` — always full contrast | deep slate | light grey |
+| `scaffoldBg` | the canvas behind cards | `#EEF2F7` | `#000000` |
+| `surface` | card, sheet and control fill | `#FFFFFF` | `#161517` |
+| `surfaceTint` | tinted panel, raised group, inset block | `#F6F8FB` | `#1F1E21` |
+| `primaryFill` | the "chosen / go" plate: primary buttons, selected rows, header bands | `#101A26` | `#FFFFFF` |
+| `onPrimaryFill` | ink on `primaryFill` | white | `#0A0A0A` |
+| `onSurface` | primary body ink: names, titles, values | `#111822` | `#FFFFFF` |
+| `ink90` | a heading just under `onSurface`: table headers, sheet titles | `#2A3441` | `#E6E6E6` |
+| `ink70` | secondary ink: subtitles, reasons, captions. Also `mutedInk` | `#526580` | `#B3B3B3` |
+| `ink40` | faint marks only: inactive glyphs, placeholder dashes | `#8A99AD` | `#6E6E6E` |
+| `surfaceOutline` | 1.5px structural frame on a card, tile or outline button | `#16202C` | `#4D4D4D` |
+| `borderRow` | 1px rule between rows of one table or list, 100% opacity | `#DCE2EA` | `#2A2A2D` |
+| `lockedFill` | solid fill behind a locked or disabled row or key | `#E7ECF3` | `#24242A` |
+| `lockedInk` | ink on `lockedFill` — always full contrast | `#111822` | `#E8E8EC` |
+| `accent` | selection, active navigation, links, focus rings | `#0A57D0` | `#4C9AFF` |
+| `onAccent` | ink on `accent` | white | `#0A0A0A` |
+| `accentWash` | solid fill behind a selected row that must not become a plate | `#E5F0FF` | `#10233F` |
 
-Selection is a **filled slab**, never a tint and never a checkmark alone. An
-outline button is an outline (`surfaceOutline`, 1.5px) over the surface fill,
-not a lighter version of the primary.
+**The Ink Ladder Rule.** Three ink steps, each a solid colour, each defined for
+both faces: `onSurface` → `ink90` → `ink70` → `ink40`. `mutedInk` is not a
+fourth value; it aliases `ink70`, so there is exactly one ladder to retune. Step
+down the ladder to reduce emphasis. Never multiply an ink by an alpha to get the
+next step — a 45%-alpha name is a smudge at 10,000 lux, and `ink40` at 2.9:1 is
+already at the faint limit.
 
-`mutedInk` is wired into `ColorScheme.onSurfaceVariant`, so a screen may keep
-reading `context.colors.onSurfaceVariant` and still get our value rather than a
-seeded M3 tone.
+**The One Accent Rule.** There is one accent. It marks *where you are* and *what
+is active*: the selected tab, the focused field, a link, an "on" toggle. It is
+never a page wash, never a card fill, never a cricket event, and never the
+"go" plate — that stays `primaryFill`, because a black plate in day and a white
+plate at night is what makes the primary action feel decisive rather than
+decorative. Adding a second accent colour is how a system starts to look bought
+rather than designed.
+
+**The Plate Rule.** A saturated or inverted surface is a **plate**, not a tint:
+`primaryFill` with `onPrimaryFill`, or an event fill with its own ink. If a
+surface needs to be a shade of another surface, it uses `surfaceTint` (one step,
+opaque). There is no third step and no alpha wash.
 
 ### Derived figures
 
 | Role | Means |
 |---|---|
 | `statGoodInk` | a positive derived figure as text — wickets in a bowling row, an active club/profile, a completed XI slot |
-| `statGoodFill` | the pill fill when such a figure must sit on a surface |
+| `statGoodFill` | the fill when such a figure must sit on a surface |
 | `statWarnInk` | an advisory figure as text — economy, a result line |
 
-Bright green and bright amber are **never** bare text on white: `#22C55E` on
-white is 2.2:1 and `#F59E0B` is 2.1:1, both unreadable outdoors. Use
-`statGoodInk` / `statWarnInk`, or a `statGoodFill` pill carrying `statGoodInk`.
+Bright green and bright amber are **never** bare text on paper: `#22C55E` is
+2.2:1 on white and `#F59E0B` is 2.1:1, both unreadable outdoors. Use
+`statGoodInk` / `statWarnInk`, or a `statGoodFill` plate carrying `statGoodInk`.
 
 ### Cricket events
 
-`EventTokens` holds one `EventRole(fill, ink)` per event, because the contrast
-is the point: the fill and the numeral ink travel together. These carry meaning
-and nothing else:
+`EventTokens` holds one `EventRole(fill, ink)` per event, because the contrast is
+the point: the fill and the numeral ink travel together. These carry meaning and
+nothing else:
 
 | Role | Event | Fill | Ink |
 |---|---|---|---|
@@ -122,8 +125,11 @@ and nothing else:
 | `eventRun1` / `eventRun2` / `eventRun3` | 1 / 2 / 3 runs, by cyan depth | light → deep cyan | black / black / white |
 | `eventOther` | a badge with no event meaning | `#334155` | white |
 
-**The Badge Contrast Rule.** A 12px w900 badge numeral needs **≥3:1** against
-its fill (WCAG AA-large). Four of the six event fills sit between 4.3:1 and 5.0:1
+Event fills are theme-blind on purpose: a wicket is crimson in daylight and
+crimson at night. Only the surrounding chrome flips.
+
+**The Badge Contrast Rule.** A 12px w900 badge numeral needs **≥3:1** against its
+fill (WCAG AA-large). Four of the six event fills sit between 4.3:1 and 5.0:1
 with white ink — that passes, but it is *not* 7:1, and no amount of "harmonising"
 will make crimson reach 7:1 while still reading as crimson. The one genuine trap
 is bye cyan: `#00B4D8` is 2.46:1 against white, which is why `eventBye` carries
@@ -135,38 +141,47 @@ not a ball event, its badge or its celebration tint, the design is wrong.
 ### Team identity
 
 Team A is blue, Team B is red (`MatchStore.teamAColor` / `teamBColor`), always
-rendered as a solid dot, a solid header band, or a solid pill fill. A team colour
-is never used as a 5%-alpha page wash.
+rendered as a solid dot, a solid header band, or a solid plate. A team colour is
+never a 5%-alpha page wash, and never the accent — the accent is the app
+speaking, a team colour is the match speaking.
 
 ## 3. Typography
 
-**Display font:** the user's chosen score face — ten bundled OFL families
-exposed through `ScoreFonts` (Stadium Sans, Condensed Punch, Block Heavy, Mono
-Ledger, Tech Board, Tall Ticket, Ultra Slab, Wide Circuit, Broadcast, Narrow
-Board).
-**Body font:** the platform grotesque (Roboto on Android). Bundled with the
-engine on Android; the Linux desktop preview resolves it through fontconfig, so
-a preview-only face difference is expected and is not a bug.
-**Micro-label font:** the same face at `w800–w900` with wide tracking.
+**Chrome face: Inter**, bundled OFL at five real weights (400 / 500 / 600 / 700 /
+800). This is the single biggest lift in the whole system: before it, every
+chrome weight above 700 was synthesised faux-bold, which is why headings read
+blobby and fought the numerals. Inter is metric-compatible with the platform
+grotesque, so nothing reflows, and it is the face the reference look is drawn in.
 
-Every bundled family is a **single file, single weight**, so anything above
-`w700` is synthesised faux-bold. That is why the chrome does not use `w900`
-everywhere: it reads blobby and it fights the numerals.
+**Statement face: Alfa Slab One** (`Ultra Slab` in `ScoreFonts`), bundled. Used
+for **one line per screen at most** — a result headline, a match-over statement —
+through `StatementText`. It is the honest open stand-in for the heavy display
+serif of the reference: a slab, not a Didone, so it reads as sports print rather
+than as luxury goods. Never body copy. Never a numeral that changes while it is
+on screen.
+
+**Score face: the user's chosen preset** — ten bundled OFL families exposed
+through `ScoreFonts` (Stadium Sans, Condensed Punch, Block Heavy, Mono Ledger,
+Tech Board, Tall Ticket, Ultra Slab, Wide Circuit, Broadcast, Narrow Board).
+Each is a single file, single weight: `w900` on a score face is synthesised and
+that is accepted, because a score numeral is one glyph pair at 68px where a
+heavier stroke reads as louder, not as blobbier.
 
 ### Hierarchy
 
+- **Statement** — `StatementText`, 30–34px, line-height 1.12, slab face, one
+  line (two at 320dp). Result and match-over headlines only.
 - **Display score** — `w900`, 68px, line-height 1.0, letter-spacing −1.5,
   tabular figures, the chosen face. Never below 52px, never wrapped, never
   animated in size.
-- **Headline** — `w800`, 15–16px, +0.5 tracking, uppercase: sheet titles,
+- **Headline** — `w800`, 15–20px, +0.2 tracking, uppercase: sheet titles,
   empty-state headlines, screen titles.
 - **Title** — `w700`, 15px, −0.2 tracking: a person's name in a row, a team
   name, a card title.
 - **Body** — `w500`, 13.5–15px; row subtitles and reasons at 12px `w600` in
-  `mutedInk`.
-- **Micro-label** — `w800–w900`, 10–11px, +1.4 tracking, uppercase: stat
-  captions, table column headers, `OV` / `CRR` / `ECON` / `MATCHES`, keypad
-  subtitles.
+  `ink70`.
+- **Micro-label** — `w700`, 10–11px, +1.4 tracking, uppercase: stat captions,
+  table column headers, `OV` / `CRR` / `ECON` / `MATCHES`, keypad subtitles.
 
 ### Named rules
 
@@ -179,9 +194,16 @@ than the rows it introduces. Group labels are uppercase `w800` with tracking and
 a 1.5px rule, or a filled colour band — never an 11px grey line above 14px bold
 names.
 
-**The Not-Everything-Is-Bold Rule.** `w900` belongs to score numerals and
-micro-labels. Names are `w700`, body is `w500`, subtitles are `w600`. A screen
-where every string is heavy has no hierarchy at all.
+**The Not-Everything-Is-Bold Rule.** `w800` belongs to headlines and
+micro-labels; names are `w700`, body is `w500`, subtitles are `w600`. A screen
+where every string is heavy has no hierarchy at all — and now that the weights
+are real, the difference between 600 and 800 is visible rather than faked, so
+the ladder is worth using precisely.
+
+**The Tracking Rule.** Uppercase is tracked; lowercase is not. A micro-label at
+10–11px carries +1.4; a 15px headline carries +0.2; a 15px title carries −0.2.
+Inter is tighter than the platform grotesque, so a headline set with old positive
+tracking now reads loose.
 
 ### Iconography
 
@@ -215,73 +237,107 @@ crush a name or a 44dp target.
 - The over strip is a fixed **246dp** window showing exactly six balls — never a
   half-peeking seventh — with the over summary scaling beside it.
 - Long text never forces a layout change: names ellipsize first, figures use
-  `FittedBox`.
+  `FittedBox`. The innings switcher pill is the exception: it is one short
+  phrase, so it scales as a whole rather than cutting a team name to "BL…".
 
 ## 5. Elevation and depth
 
-Depth is **luminance-led and border-led**, never shadow-led. Soft shadows vanish
-in direct sunlight and cost GPU overdraw for nothing.
+Depth is **luminance-led, frame-led and edge-led**, never shadow-led. Soft
+shadows vanish in direct sunlight and cost GPU overdraw for nothing.
 
 - **`elevation: 0` everywhere**, including `cardTheme`, `AppBar`, dialogs, sheets
   and snackbars. Material's elevation 2 draws a shadow *and* a surface tint; it
   is not a semantic label, it is a visual effect, and this app does not ship it.
-- Light mode separates by luminance: white `surface` on a `#F3F4F6` `scaffoldBg`.
-- **Border hierarchy:** outer card / control frame `1.5px` `surfaceOutline` at
-  100% opacity; internal row divider `1px` `borderRow` at 100% opacity; a hairline
-  drawn *inside* a saturated fill follows that fill's ink, never `borderRow`.
+- **The Edge Rule.** A raised control sits on a **3dp solid edge**: the face
+  drawn over a band of `tokens.edgeOf(face)`, which mixes the face toward
+  `edgeShade` (a mid-grey, `#7C8794` day / `#8A8A8E` night) by `edgeMix` (0.40 /
+  0.46). The result is opaque by construction — an edge built from an alpha would
+  show whatever is behind it and disappear outdoors.
+  - `RaisedPlate` is the only implementation. It wraps the keypad key and the
+    solid `RectBtn` (primary and danger). An outline button is a drawn edge, not
+    a physical key, so it stays flat — giving it a bevel would contradict its own
+    metaphor.
+  - The edge mixes *away* from its face in both directions, which is why the
+    shade is a mid-grey and not black: a white plate at night needs a darker
+    edge, a black plate in day needs a lighter one, and one role serves both.
+  - The plate lives **inside** the control's fixed box (the keypad's 72dp cell,
+    the button's 52dp minimum), so a bevel never reflows a grid.
+- **Frame hierarchy:** outer card or control frame `1.5px` `surfaceOutline` at
+  100% opacity; tinted panel `1px` `borderRow`; internal row divider `1px`
+  `borderRow` at 100% opacity; a hairline drawn *inside* a saturated fill follows
+  that fill's ink, never `borderRow`.
+- Day separates by luminance *and* frame: a white card on `#EEF2F7` is visible,
+  but a 1.5px cool frame is what survives noon. The soft voice is `RectCard(soft:
+  true)` — `surfaceTint` fill, 1px hairline — for a secondary group inside a
+  screen that already has frames. A whole screen of hairline panels fails the
+  sunlight mandate, and that is a design error, not a taste.
+- Night separates by luminance alone: `#161517` panels on `#000000` with a
+  `#2A2A2D` rule read as a stack of plates without a single frame.
 - Sheets float by a 70%-black scrim and position, not by blur or translucency.
-  There is no glassmorphism and no tonal ladder beyond scaffold → card →
-  inverted card.
+  There is no glassmorphism and no tonal ladder beyond scaffold → tint → surface
+  → inverted plate.
 
 ## 6. Shapes
 
 Rectangular and decisive.
 
 - **Controls, buttons, inputs, slots:** 8px (`radiusSm`).
-- **Segmented innings switcher:** 12px (`radiusMd`).
-- **Cards and sheet sections:** 16px (`radiusLg`).
+- **Segmented innings switcher, tiles, chips:** 12px (`radiusMd`).
+- **Cards, sheets and sheet sections:** 18px (`radiusLg`).
 - **Keypad:** the preset's own radius, 6–14px, so an arcade preset can read as
   CRT or cabinet hardware.
 - **Full circles:** only 36dp ball badges, team dots and initials avatars.
 
-Nothing else is a pill — not names, not tabs, not filters. A person is a row.
+Nothing else is a pill — not names, not tabs, not filters, not toggles. A person
+is a row. The rounded, pill-shaped control of the reference look is the one thing
+that does not travel: a pill is a soft promise, and this app is a hard
+instrument. Rounded corners here are 8–18px, never 999.
 
 ## 7. Components
 
 ### Buttons — `RectBtn`
 
 - **Shape:** 8px rectangle, min 64×52, 12/16 padding, single-line label.
-- **Primary:** `primaryFill` fill, `onPrimaryFill` w800 text.
+- **Primary:** `primaryFill` plate, `onPrimaryFill` w800 text, raised on a 3dp
+  edge. In day this is a black plate; at night it is a white plate — the same
+  "this is the action" signal in both faces.
 - **Secondary:** `surface` fill with a **1.5px `surfaceOutline` border** and
-  `onSurface` text — an outline, not a tint.
-- **Danger:** `error` fill, `onPrimaryFill` text. Exactly one meaning: this
-  destroys something.
+  `onSurface` text — an outline, not a tint, and not raised.
+- **Danger:** `error` fill, `onPrimaryFill` text, raised. Exactly one meaning:
+  this destroys something.
 - **Press:** feedback lands on pointer-down with an immediate solid state change
   plus `HapticFeedback.selectionClick()` — never a slow ripple that washes out
   in sun.
-- **Disabled:** `lockedFill` fill, `lockedInk` text, and the reason in words in
-  the label ("XI full (11)", "just bowled"). Never an opacity.
+- **Disabled:** `lockedFill` fill, `lockedInk` text, no edge, and the reason in
+  words in the label ("XI full (11)", "just bowled"). Never an opacity.
 
 ### Bento tiles and rule chips
 
 - **Tile:** `surface` fill, 1.5px `surfaceOutline`, `radiusMd`, 12dp padding,
-  10px `w800` tracked `mutedInk` label above the control. Two tiles may sit
-  side by side.
+  10px `w700` tracked `ink70` label above the control. Two tiles may sit side by
+  side. Inside a `soft` panel a tile drops to `surface` fill and a 1px rule.
 - **Rule chip:** two-state, min height 44dp, 8px radius. **Active** = solid
   `primaryFill` with `onPrimaryFill`. **Inactive** = `surface` with a 1.5px
   `surfaceOutline` and `onSurface` ink. The chip always shows its state in words
   (`ON` / `OFF`, `+1` / `+0`, `ONE` / `NONE`), never by colour alone.
 
-### Cards and containers
+### Cards and containers — `RectCard`
 
-`surface` fill, 16px corner, 1.5px `surfaceOutline`, zero shadow, 12dp padding on
-live screens and 16–20dp elsewhere. Inverted cards (`primaryFill` +
-`onPrimaryFill`) are reserved for the live "act now" strip: innings-break
-countdown, match-over countdown.
+One widget, two voices, one inverted plate:
+
+- **Framed (default):** `surface` fill, 18px corner, 1.5px `surfaceOutline`,
+  zero shadow. This is the structure of a screen.
+- **Panel (`soft: true`):** `surfaceTint` fill, 1px `borderRow`, zero shadow.
+  For a secondary group that should not compete with the frames around it.
+- **Inverted:** `primaryFill` + `onPrimaryFill`, border drawn in its own fill so
+  the plate has no frame at all. Reserved for the live "act now" strip: the
+  innings-break countdown, the match-over countdown, the result statement. The
+  card flips the default ink inside itself, so an uncoloured `Text` or `Icon`
+  inherits `onPrimaryFill` instead of disappearing into the plate.
 
 ### Inputs and fields
 
-`surface` fill, 8px radius, 1.5px `surfaceOutline`, 2px `primaryFill` when
+`surface` fill, 8px radius, 1.5px `surfaceOutline`, **2px `accent`** when
 focused. Every field carries a **persistent** `labelText` or a standalone heading
 immediately above it — a placeholder is never the only label, because it vanishes
 the moment the user types. Sheet fields add `viewInsets.bottom` padding so the
@@ -290,9 +346,9 @@ keyboard never covers the field or its confirm button.
 ### Name rows — `PlayerRow` / `DetailRow`
 
 - `PlayerRow` 48dp min, `DetailRow` 54dp min: name left in w700, subtitle
-  beneath in w600 `mutedInk`, the value or affordance right.
+  beneath in w600 `ink70`, the value or affordance right.
 - **Selected** = solid `primaryFill` slab with `onPrimaryFill` text and a filled
-  radio. Not a tint, not a checkmark alone.
+  radio. Not a tint, not a checkmark alone, not the accent.
 - **Locked/disabled** = solid `lockedFill`, `lockedInk`, and a lock glyph (or the
   caller's `trailing`). The subtitle carries the reason.
 - Divider: 1px solid `borderRow`, full opacity, bottom edge only.
@@ -302,12 +358,23 @@ keyboard never covers the field or its confirm button.
 
 AppBar: flat, `scaffoldBg` background, elevation 0, no surface tint, uppercase
 `w800` 15px title, 22dp icon actions each in a 48dp target with a tooltip. Tabs
-are underlined text (`UnderlineTabs`): the label reads as a heading, a 2.5px rule
-marks the open one, and nothing moves when selection changes.
+are underlined text (`UnderlineTabs`): the open one carries the `accent` on both
+its label and its 2.5px rule, the rest sit at `ink70`, and nothing moves when
+selection changes.
 
 Page transitions are intentionally **instant** so route changes never animate
 against a live scoreboard, celebration or strip glide. Sheets settle in 280ms
 ease-out, collapsing to 120ms when reduced motion is requested.
+
+### Toggles — `RectToggle`
+
+A rectangular track and a rectangular knob; the M3 switch is a pill and pills are
+banned. **On** = `accent` track with an `onAccent` knob. **Off** = `lockedFill`
+track with a `lockedInk` knob and a 1.5px `surfaceOutline` frame, because a
+`lockedFill` track on a white row is a 1.1:1 difference and reads as a knob
+floating on nothing. The knob's position and `Semantics.toggled` carry
+the state; the colour is the second signal. A settings row whose trailing control
+is a toggle is tappable along its whole width.
 
 ### Scoreboard (signature)
 
@@ -316,6 +383,9 @@ crosses in the corners, team dot + uppercase team name in a 20px chip, then the
 68px runs/wickets pair, a hairline, then a three-up stat row (OVERS / CRR /
 EXTRAS). Tapping swaps the stat row for the chase line (TARGET / NEED n OFF n ·
 RRR) for four seconds, in place, with no layout shift outside the card.
+
+The hero is the one surface that ignores both faces: it belongs to the preset the
+player chose. It is the reason no other screen may read a `StylePreset`.
 
 For assistive technology the whole tile is **one** semantic node announcing team,
 score, overs, run rate, free-hit state and chase requirement, with a hint that
@@ -338,7 +408,7 @@ bye cyan > dot carbon > runs by cyan depth.
   tables** (batting `R | B | 4s | 6s`, bowling `O | M | R | W`). A figure that
   does not align with the figure above it is a bug.
 - Unplayed squad members are listed after played ones, with `did not bat` /
-  `did not bowl` in `mutedInk` — dimmed by *ink choice*, never by opacity on the
+  `did not bowl` in `ink70` — dimmed by *ink choice*, never by opacity on the
   whole row.
 - Undefined figures render `—`, never `0`.
 
@@ -364,7 +434,7 @@ bye cyan > dot carbon > runs by cyan depth.
 2. Three slots (`STRIKER`, `NON-STRIKER`, `BOWLER`) at 56dp, 8px corners, 6dp
    gutter. The active slot is a `primaryFill` slab with `onPrimaryFill` ink; a
    filled inactive slot is `surface` with a 1.5px `surfaceOutline` and a
-   `statGoodInk` check; an empty slot writes `TAP TO PICK` in `mutedInk`, so no
+   `statGoodInk` check; an empty slot writes `TAP TO PICK` in `ink70`, so no
    state is colour-only. No cricket-event colour here — the bowler slot is
    structural, not a wicket.
 3. One search field, then one name list (`PlayerRow`, names only — no role or
@@ -410,6 +480,11 @@ The over strip glides 900ms on a forward rollover and never fades on undo. Honou
 `MediaQuery.disableAnimationsOf` everywhere. Battery Saver forces celebrations
 `off`; it never dims a glare-first visual.
 
+Motion tokens live in `Motion`: press 150ms, overlays 300ms ease-out,
+celebrations 700ms, strip glide 200 + 80ms per ball, capped at 900ms. A raised
+plate does **not** animate on press — the fill darkens instantly, which is the
+only press feedback that survives sunlight.
+
 ## 10. Accessibility
 
 - Every interactive target is at least 48dp; every icon-only control has a
@@ -420,6 +495,13 @@ The over strip glides 900ms on a forward rollover and never fades on undo. Honou
   badge carries its numeral.
 - `FittedBox(fit: BoxFit.scaleDown)` around any fixed-size text block so a 2×
   system text size shrinks instead of overflowing.
+- Contrast floors, per face: body ink ≥ 4.5:1 on its fill; micro-labels and
+  badge numerals ≥ 3:1; `accent` ≥ 4.5:1 on `surface` in both faces
+  (`#0A57D0` is 6.4:1 on white, `#4C9AFF` is 7.4:1 on black).
+- The night face is pure black, so an OLED phone does not glow in a dark room —
+  but night is not a licence to drop contrast. The floors above hold in both
+  faces, and `ink40` is the only role allowed below them, for marks that carry no
+  meaning.
 
 ## 11. Do and Don't
 
@@ -427,14 +509,19 @@ The over strip glides 900ms on a forward rollover and never fades on undo. Honou
 
 - **Do** read every colour through `context.tokens` / `context.events` /
   `context.colors` and every gap through `context.spacing`.
-- **Do** let the bright neutral scaffold and the white card do the separating in
-  light mode, so borders stay crisp instead of carrying the whole hierarchy.
-- **Do** reserve `w900` for score numerals and micro-labels, `w700` for titles
-  and `w600` for subtitles.
-- **Do** express selection as a solid fill with `onPrimaryFill` text at w700+.
+- **Do** let the cool canvas and the white card do the separating in day, and the
+  panel-on-black stack do it at night.
+- **Do** step down the ink ladder — `onSurface` → `ink90` → `ink70` → `ink40` —
+  when something needs to recede.
+- **Do** reserve `w800` for headlines and micro-labels, `w700` for titles and
+  `w600` for subtitles; the weights are real now, so use them.
+- **Do** express selection as a solid `primaryFill` plate with `onPrimaryFill`
+  text at w700+.
 - **Do** express locked/disabled as `lockedFill` + `lockedInk` + a lock glyph and
   a written reason.
 - **Do** use `statGoodInk` / `statWarnInk` for derived figures.
+- **Do** raise a key or a solid button on a `RaisedPlate` edge, and leave outline
+  buttons flat.
 - **Do** keep names as rows and controls as 8px rectangles; circles only for
   badges, dots and avatars.
 - **Do** align numeric columns across every table in a sheet.
@@ -442,11 +529,13 @@ The over strip glides 900ms on a forward rollover and never fades on undo. Honou
 - **Do** confirm every destructive action, and name what is *not* deleted.
 - **Do** keep celebrations inside Transform/Opacity/ShaderMask/text colour and
   honour reduced motion.
+- **Do** check a new colour on both faces before adding it; a role that only
+  works in day is half a role.
 
 ### Don't
 
 - **Don't** write `Color(0x…)` in `lib/screens`, or add a role-less colour.
-- **Don't** dim text with opacity — not 0.45, not 0.4, not 0.3.
+- **Don't** dim text with opacity — not 0.45, not 0.4, not 0.3. Step the ladder.
 - **Don't** draw a structural border thinner than 1.5px or a row rule at partial
   alpha.
 - **Don't** put bright green or bright amber as bare text on a surface.
@@ -454,8 +543,14 @@ The over strip glides 900ms on a forward rollover and never fades on undo. Honou
   copy: that is the Sunlight Rule failing.
 - **Don't** use crimson, magenta, green, amber, purple or cyan for anything that
   is not a cricket event.
+- **Don't** use the accent for a page wash, a card fill, a header band or the
+  primary plate. It marks selection and focus, nothing else.
+- **Don't** add a second accent colour, or recolour the accent per screen.
+- **Don't** put a drop shadow, a blur or a glow on anything. Depth is an edge.
+- **Don't** use a pill, a 999 radius, or a stadium-shaped control.
 - **Don't** ship `elevation: 2` "for semantics" — it draws a shadow and a tint.
-- **Don't** make every string `w900` uppercase; that is not hierarchy.
+- **Don't** set body copy in the statement slab, or use it for a numeral.
+- **Don't** make every string `w800` uppercase; that is not hierarchy.
 - **Don't** add a page transition, hero animation or layout-size change to
   anything that moves on a live score.
 - **Don't** hide a destructive action behind a collapsed trigger, or let a swipe
@@ -477,7 +572,10 @@ suggestion. It fails on:
 
 - `APP.md` missing, over 1000 words, or its `Version:` disagreeing with
   `pubspec.yaml`;
-- a role named in this document that is missing from `app_tokens.dart`;
+- a role named in this document that is missing from `app_tokens.dart` — the
+  list includes `ink90`, `ink70`, `ink40`, `surfaceTint`, `accent`, `onAccent`,
+  `accentWash`, `edgeShade` and `edgeMix`, so a renamed role breaks the release
+  before it can break a screen;
 - raw `Color(0x` in `lib/screens/home.dart` or `break_result.dart`;
 - `lib/screens` raw-colour count above its baseline (10, currently 7);
 - text dimming via `withValues(alpha: 0.4x)` / `0.45`;
@@ -496,3 +594,6 @@ button wraps. `tool/ui-inventory.sh` verifies that every `file:line` reference i
 `docs/ui-inventory.html` still resolves; the inventory is the component ID index
 (`sheet.settings`, `scoring.keypad.grid`, `widget.playerrow`) you paste back when
 requesting a change.
+
+`.impeccable/design.json` is this document's machine-readable sidecar and carries
+the same role list. Change one, change both.

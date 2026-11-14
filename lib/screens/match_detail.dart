@@ -137,9 +137,7 @@ class _MatchDetailState extends State<MatchDetail> {
             style: TextStyle(
               fontWeight: FontWeight.w900,
               fontSize: 13,
-              // Deep amber on paper, light amber at night: one role, two
-              // values, and never bare #F59E0B on white.
-              color: context.tokens.statWarnInk,
+              color: _resultInk(m),
             ),
           ),
         ),
@@ -240,6 +238,21 @@ class _MatchDetailState extends State<MatchDetail> {
         ),
       ],
     );
+  }
+
+  /// The result line's ink follows its meaning.
+  ///
+  /// A decided result is the strongest sentence on the card, so it takes full
+  /// ink. A live chase is an advisory figure, so it takes `statWarnInk`. A
+  /// neutral state ("BLUE BATTING FIRST") is context, so it steps down to
+  /// `ink70` — amber there reads as a warning about nothing, and on the cool
+  /// palette it reads as a stain.
+  Color _resultInk(Match m) {
+    if (m.completed) return context.tokens.onSurface;
+    if (m.currentInnings == 2 && m.target != null) {
+      return context.tokens.statWarnInk;
+    }
+    return context.tokens.mutedInk;
   }
 
   /// The result line: how it ended, or what is still needed.

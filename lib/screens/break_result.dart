@@ -290,17 +290,10 @@ class ResultScreen extends StatelessWidget {
                     ),
                     child: Column(
                       children: [
-                        Text(
+                        StatementText(
                           m.winner == 'TIE' ? 'MATCH TIED' : '${m.winner} WON',
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          style: TextStyle(
-                            fontSize: 24,
-                            height: 1.15,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.4,
-                            color: ink,
-                          ),
+                          size: 30,
+                          color: ink,
                         ),
                         if ((m.winMargin ?? '').isNotEmpty) ...[
                           const SizedBox(height: 4),
