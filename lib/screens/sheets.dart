@@ -433,29 +433,19 @@ void showSettingsSheet(BuildContext context, MatchStore store) {
                 const SizedBox(height: 8),
                 _bentoPair(
                   context,
-                  a: _bentoTile(
-                    context,
-                    label: 'OVERS',
-                    child: _bentoStepper(
-                      context,
-                      label: 'overs',
-                      value: overs,
-                      min: 1,
-                      max: 50,
-                      onChanged: (v) => setSheet(() => overs = v),
-                    ),
+                  a: BentoStepper(
+                    label: 'Overs',
+                    value: overs,
+                    min: 1,
+                    max: 50,
+                    onChanged: (v) => setSheet(() => overs = v),
                   ),
-                  b: _bentoTile(
-                    context,
-                    label: 'PLAYERS / SIDE',
-                    child: _bentoStepper(
-                      context,
-                      label: 'players per side',
-                      value: players,
-                      min: 2,
-                      max: 15,
-                      onChanged: (v) => setSheet(() => players = v),
-                    ),
+                  b: BentoStepper(
+                    label: 'Players / side',
+                    value: players,
+                    min: 2,
+                    max: 15,
+                    onChanged: (v) => setSheet(() => players = v),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -463,32 +453,37 @@ void showSettingsSheet(BuildContext context, MatchStore store) {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    _RuleChip(
+                    RuleChip(
+                      fillWidth: false,
                       label: 'DOUBLE',
                       value: common > 0 ? 'ONE' : 'NONE',
                       active: common > 0,
                       onTap: () =>
                           setSheet(() => setCommon(common > 0 ? 0 : 1)),
                     ),
-                    _RuleChip(
+                    RuleChip(
+                      fillWidth: false,
                       label: 'WIDE',
                       value: wide > 0 ? '+1' : '+0',
                       active: wide > 0,
                       onTap: () => setSheet(() => wide = wide > 0 ? 0 : 1),
                     ),
-                    _RuleChip(
+                    RuleChip(
+                      fillWidth: false,
                       label: 'NO-BALL',
                       value: noball > 0 ? '+1' : '+0',
                       active: noball > 0,
                       onTap: () => setSheet(() => noball = noball > 0 ? 0 : 1),
                     ),
-                    _RuleChip(
+                    RuleChip(
+                      fillWidth: false,
                       label: 'FREE HIT',
                       value: freeHit ? 'ON' : 'OFF',
                       active: freeHit,
                       onTap: () => setSheet(() => freeHit = !freeHit),
                     ),
-                    _RuleChip(
+                    RuleChip(
+                      fillWidth: false,
                       label: 'LAST MAN',
                       value: lms ? 'ON' : 'OFF',
                       active: lms,
@@ -857,144 +852,6 @@ Widget _bentoPair(
       );
     },
   );
-}
-
-Widget _bentoTile(
-  BuildContext context, {
-  required String label,
-  required Widget child,
-}) {
-  final sp = context.spacing;
-  final cs = context.colors;
-  return Container(
-    padding: EdgeInsets.all(sp.sm + sp.xs),
-    decoration: BoxDecoration(
-      color: cs.surface,
-      border: Border.all(color: context.tokens.surfaceOutline, width: 1.5),
-      borderRadius: BorderRadius.circular(sp.radiusMd),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 10,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 1.2,
-            color: cs.onSurfaceVariant,
-          ),
-        ),
-        SizedBox(height: sp.xs),
-        child,
-      ],
-    ),
-  );
-}
-
-Widget _bentoStepper(
-  BuildContext context, {
-  required String label,
-  required int value,
-  required int min,
-  required int max,
-  required ValueChanged<int> onChanged,
-}) {
-  final cs = context.colors;
-  final sp = context.spacing;
-  Widget key(IconData icon, bool on, int delta) => IconButton(
-    onPressed: on ? () => onChanged(value + delta) : null,
-    tooltip: delta < 0 ? 'Decrease $label' : 'Increase $label',
-    icon: Icon(icon, size: 20),
-    style: IconButton.styleFrom(
-      minimumSize: const Size(44, 44),
-      backgroundColor: cs.surfaceContainerHighest,
-      foregroundColor: cs.onSurface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(sp.radiusSm),
-      ),
-    ),
-  );
-  return Row(
-    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    children: [
-      key(Icons.remove, value > min, -1),
-      Text(
-        '$value',
-        style: TextStyle(
-          fontSize: 26,
-          fontWeight: FontWeight.w900,
-          height: 1,
-          color: cs.onSurface,
-        ),
-      ),
-      key(Icons.add, value < max, 1),
-    ],
-  );
-}
-
-/// One rule as a two-state bento chip. Active is a saturated fill, never a
-/// black slab: a strip of near-black chips was unreadable in sunlight.
-class _RuleChip extends StatelessWidget {
-  final String label;
-  final String value;
-  final bool active;
-  final VoidCallback onTap;
-  const _RuleChip({
-    required this.label,
-    required this.value,
-    required this.active,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = context.colors;
-    final sp = context.spacing;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(sp.radiusSm),
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 44),
-        padding: EdgeInsets.symmetric(horizontal: sp.sm, vertical: sp.xs),
-        decoration: BoxDecoration(
-          color: active ? cs.primary : cs.surface,
-          border: Border.all(
-            color: active ? cs.primary : context.tokens.surfaceOutline,
-            width: 1.5,
-          ),
-          borderRadius: BorderRadius.circular(sp.radiusSm),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 9,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 1,
-                color: active ? cs.onPrimary : cs.onSurfaceVariant,
-              ),
-            ),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w900,
-                height: 1.1,
-                color: active ? cs.onPrimary : cs.onSurface,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 class _UnsavedBadge extends StatelessWidget {

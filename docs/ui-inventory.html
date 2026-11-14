@@ -137,15 +137,33 @@
       <p>A masthead plate that reports what is actually stored (OFFLINE · players · clubs) instead of a marketing line, then the live match as an inverted card: innings label, team, 34px tabular score, overs + CRR, and the whole card is the resume target. START NEW MATCH is a 60dp primary key; REMATCH appears only when there is something to redo. Settings is a four-group bento sheet (LOOK / SCORING / DEVICE / DATA).</p>
       <button class="copybtn" data-id="screen.home">COPY ID</button>
     </div>
-    <div class="card" data-tags="setup match config teams overs players rules squad track batting first">
+    <div class="card" data-tags="setup match config teams overs players rules squad track batting first tabs">
       <h3>Match setup</h3><div class="id">screen.setup</div><div class="ref">lib/screens/setup.dart · route <code>/setup</code></div>
-      <div class="mock"><div class="m-appbar"><span>MATCH SETUP</span><span></span></div><div style="height:6px"></div>
-        <div class="m-card"><div class="m-band"><span>Teams</span></div><div class="body"><div class="m-field">Team A</div><div style="height:5px"></div><div class="m-field">Team B</div><div class="m-flabel">BATTING FIRST</div><div class="m-chip2 on">● BLUE</div><div class="m-chip2">● RED</div></div></div><div style="height:5px"></div>
-        <div class="m-card"><div class="m-band"><span>Format</span><span>6 v 6</span></div><div class="body"><div class="m-srow" style="border:0;padding:4px 0"><span>Overs</span><span>− 6 +</span></div><div class="m-srow" style="border:0;padding:4px 0"><span>Players / side</span><span>− 6 +</span></div></div></div><div style="height:5px"></div>
-        <div class="m-card"><div class="m-band"><span>Rules</span></div><div class="m-srow"><span>Free hit on no-ball<small>Next ball is protected</small></span><span class="m-toggle"></span></div><div class="m-srow"><span>Last man standing<small>Bat on alone</small></span><span class="m-toggle off"></span></div></div><div style="height:5px"></div>
-        <div class="m-rectbtn" style="padding:14px">START SCORING</div></div>
-      <p>Four banded cards in one column: TEAMS, FORMAT, RULES, PLAYERS. Team names are <code>RectField</code>s with a visible Required error, rules are <code>SettingsRow</code> + <code>RectToggle</code> rows, and the squad panel opens one side at a time with a bench-first pool. Names are rows, never chips.</p>
+      <div class="mock"><div class="m-appbar"><span>MATCH SETUP</span><span class="m-chip2 on">TRACK STATS ON</span></div><div style="height:4px"></div>
+        <div style="display:flex;border-bottom:1px solid #d7dee8"><span style="flex:1;text-align:center;font-size:10px;font-weight:800;padding-bottom:5px;border-bottom:2.5px solid #0A57D0;color:#0A57D0">1. FORMAT &amp; RULES</span><span style="flex:1;text-align:center;font-size:10px;font-weight:800;padding-bottom:5px;color:#526580">2. SQUADS (10/12)</span></div>
+        <div style="height:5px"></div>
+        <div class="m-card"><div class="m-band"><span>TEAMS &amp; BATTING FIRST</span></div><div class="body"><div class="m-field">Team A</div><div style="height:5px"></div><div class="m-field">Team B</div><div style="height:5px"></div><div class="m-chip2 on">● BLUE BAT 1ST</div> <div class="m-chip2">● RED BOWL 1ST</div></div></div><div style="height:5px"></div>
+        <div class="m-bento"><div class="m-tile"><b>OVERS</b><div class="val">− 6 +</div></div><div class="m-tile"><b>PLAYERS / SIDE</b><div class="val">− 6 +</div></div></div><div style="height:5px"></div>
+        <div><span class="m-chip2">WIDE +1</span> <span class="m-chip2">NO-BALL +0</span></div><div style="height:4px"></div>
+        <div><span class="m-chip2">FREE HIT ON</span> <span class="m-chip2 on">DOUBLE-SIDE +1</span></div>
+        <div style="height:5px"></div>
+        <div class="m-rectbtn" style="padding:10px;font-size:10px">NEXT: PICK SQUADS · 5/6 • 5/6</div></div>
+      <p>Two workspaces instead of one long column. Tab 1 is the shape of the match: 2-up team fields, a 48dp batting-first slab pair, two bento steppers, and a 2×3 rule-chip grid (wide/no-ball cycle 0/1/2; <code>ADV EXTRAS</code> is tagged <code>PHONE</code> because it is a store setting, not a match rule). Tab 2 is the picker: team slabs, pinned search + add, a both-squads ledger, the picked XI pinned while it fits, then the pool by appearances. Tracking off hides tab 2 and the footer starts the match.</p>
       <button class="copybtn" data-id="screen.setup">COPY ID</button>
+    </div>
+    <div class="card" data-tags="setup format rules overs players side wide no-ball free hit last man double-side common player">
+      <h3>Setup · format &amp; rules tab</h3><div class="id">screen.setup.format</div><div class="ref">lib/screens/setup.dart · <code>_formatTab</code></div>
+      <div class="mock"><div class="m-card"><div class="m-band"><span>GULLY RULES</span></div><div class="body"><span class="m-chip2">WIDE +1</span> <span class="m-chip2">NO-BALL +0</span><div style="height:4px"></div><span class="m-chip2">FREE HIT ON</span> <span class="m-chip2">LAST MAN OFF</span><div style="height:4px"></div><span class="m-chip2">ADV EXTRAS OFF</span> <span class="m-chip2 on">DOUBLE-SIDE +1</span></div></div><div style="height:5px"></div><div class="m-row" style="border:1px solid #d7dee8;border-radius:8px">COMMON PLAYER <span>Shiva</span></div></div>
+      <p>Six rules in three 2-up rows, every state written in words. <code>DOUBLE-SIDE +1</code> buys a players-per-side slot and reveals the common-player row; going back to NONE returns the slot and drops the shared pick from both squads. No stock <code>SegmentedButton</code> or <code>DropdownButton</code> survives here.</p>
+      <button class="copybtn" data-id="screen.setup.format">COPY ID</button>
+    </div>
+    <div class="card" data-tags="setup squads picker roster ledger appearances pinned xi full search add">
+      <h3>Setup · squads tab</h3><div class="id">screen.setup.squads</div><div class="ref">lib/screens/setup.dart · <code>_squadTab</code></div>
+      <div class="mock"><div style="display:flex;gap:4px"><div class="m-chip2 on" style="flex:1">● BLUE 5/6</div><div class="m-chip2" style="flex:1">● RED 5/6</div></div><div style="height:4px"></div><div class="m-field">Search players</div><div style="height:4px"></div>
+        <div class="m-card"><div class="body m-sub">● BLUE sanjay, naveen, shiva</div><div class="body m-sub">● RED narashimha, salam</div></div><div style="height:4px"></div>
+        <div class="m-row" style="background:#101a26;color:#fff">sanjay <span>✓</span></div><div class="m-row">ajay <span>XI FULL</span></div></div>
+      <p>Team slabs switch which XI is being picked; the ledger names both sides so a wrong-team pick is visible without switching. Picked players pin above the pool while the block fits the viewport (opaque surface, 1.5px rule, no shadow). The pool leads with most innings played, then name, and a tap never reorders it. A player already in the other XI is hidden, never greyed.</p>
+      <button class="copybtn" data-id="screen.setup.squads">COPY ID</button>
     </div>
     <div class="card" data-tags="scoring keypad hero strip live umpire main">
       <h3>Scoring (umpire screen)</h3><div class="id">screen.scoring</div><div class="ref">lib/screens/scoring.dart · route <code>/scoring</code></div>
@@ -353,9 +371,9 @@
       <button class="copybtn" data-id="widget.keybtn">COPY ID</button>
     </div>
     <div class="card" data-tags="bento tile stepper rule chip toggle">
-      <h3>Bento tile + rule chip</h3><div class="id">widget.bentotile</div><div class="ref">lib/screens/sheets.dart</div>
-      <div class="mock"><div class="m-bento"><div class="m-tile"><b>OVERS</b><div class="val">− 6 +</div></div><div class="m-tile"><b>PLAYERS / SIDE</b><div class="val">− 8 +</div></div></div><div style="height:6px"></div><span class="m-chip2 on">FREE HIT<br>ON</span><span class="m-chip2">WIDE<br>+0</span></div>
-      <p>Active chip = saturated <code>primary</code> fill, never near-black. Two tiles sit 2-up and stack under 360dp.</p>
+      <h3>Bento tile + rule chip</h3><div class="id">widget.bentotile</div><div class="ref">lib/screens/widgets.dart · BentoTile, BentoStepper, RuleChip</div>
+      <div class="mock"><div class="m-bento"><div class="m-tile"><b>OVERS</b><div class="val">− 6 +</div></div><div class="m-tile"><b>PLAYERS / SIDE</b><div class="val">− 8 +</div></div></div><div style="height:6px"></div><span class="m-chip2 on">FREE HIT ON</span><span class="m-chip2">WIDE +0</span><span class="m-chip2">ADV EXTRAS OFF</span></div>
+      <p>Stepper keys are 44dp rectangles inside the tile, never circular <code>IconButton</code>s. Active chip = solid <code>primaryFill</code>; inactive = <code>surface</code> + 1.5px outline. Chips may cycle three values (<code>+0 → +1 → +2</code>) and carry a <code>PHONE</code> tag when the setting outlives the match. Two tiles sit 2-up and stack under 360dp.</p>
       <button class="copybtn" data-id="widget.bentotile">COPY ID</button>
     </div>
     <div class="card" data-tags="teamdot teampill team color blue red locked">
@@ -364,11 +382,11 @@
       <p>Solid dot for side identity. A disabled pill is a <code>lockedFill</code> slab, not a faded one.</p>
       <button class="copybtn" data-id="widget.teamdot">COPY ID</button>
     </div>
-    <div class="card" data-tags="stepperrow overs players minus plus">
-      <h3>StepperRow</h3><div class="id">widget.stepperrow</div><div class="ref">lib/screens/widgets.dart</div>
-      <div class="mock"><div style="display:flex;justify-content:space-between;font-weight:800;font-size:12px"><span>OVERS</span><span>− 6 +</span></div></div>
-      <p>Setup numeric rows (overs 1–50, players 2–15). Mid-match uses the bento stepper instead.</p>
-      <button class="copybtn" data-id="widget.stepperrow">COPY ID</button>
+    <div class="card" data-tags="tabs underline workspace stage setup">
+      <h3>Underline tabs</h3><div class="id">widget.underlinetabs</div><div class="ref">lib/screens/widgets.dart · accent underline, 2.5px</div>
+      <div class="mock"><div style="display:flex;border-bottom:1px solid #d7dee8"><span style="flex:1;text-align:center;font-size:11px;font-weight:800;padding-bottom:6px;border-bottom:2.5px solid #0A57D0;color:#0A57D0">1. FORMAT &amp; RULES</span><span style="flex:1;text-align:center;font-size:11px;font-weight:800;padding-bottom:6px;color:#526580">2. SQUADS</span></div></div>
+      <p>One stage per tab, at most two. The strip is absent when the second stage cannot exist, and a tab that appears never discards what was entered in it.</p>
+      <button class="copybtn" data-id="widget.underlinetabs">COPY ID</button>
     </div>
     <div class="card" data-tags="overstrip over strip scroll glide fade undo silent frozen">
       <h3>OverStrip</h3><div class="id">widget.overstrip</div><div class="ref">lib/screens/scoreboard.dart</div>

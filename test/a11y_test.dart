@@ -85,7 +85,7 @@ void main() {
         theme: UmpireTheme.light(),
         home: Scaffold(
           body: StatefulBuilder(
-            builder: (context, setState) => StepperRow(
+            builder: (context, setState) => BentoStepper(
               label: 'Overs',
               value: value,
               min: 1,

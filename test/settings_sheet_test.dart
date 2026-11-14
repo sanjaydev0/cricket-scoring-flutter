@@ -97,12 +97,7 @@ void main() {
     tester,
   ) async {
     final s = fixture();
-    await openSheet(
-      tester,
-      s,
-      size: const Size(960, 1920),
-      dpr: 3.0,
-    );
+    await openSheet(tester, s, size: const Size(960, 1920), dpr: 3.0);
     expect(tester.takeException(), isNull, reason: 'no overflow at 320dp');
     expect(find.text('OVERS'), findsOneWidget);
     expect(find.text('BENCH / ROSTER'), findsOneWidget);
@@ -123,7 +118,7 @@ void main() {
   ) async {
     final s = fixture();
     await openSheet(tester, s);
-    await tester.tap(find.byTooltip('Increase overs'));
+    await tester.tap(find.byTooltip('Increase Overs'));
     await tester.pumpAndSettle();
     expect(find.text('UNSAVED'), findsOneWidget);
 
@@ -145,7 +140,7 @@ void main() {
   ) async {
     final s = fixture();
     await openSheet(tester, s);
-    await tester.tap(find.byTooltip('Increase overs'));
+    await tester.tap(find.byTooltip('Increase Overs'));
     await tester.pumpAndSettle();
     await reveal(tester, find.text('CANCEL'));
     await tester.tap(find.text('CANCEL'));

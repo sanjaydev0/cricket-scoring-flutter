@@ -1,6 +1,6 @@
 # CricScore — App Anchor
 
-Version: 2.30.0
+Version: 2.31.0
 
 > **How to read this:** this file is the memory of what CricScore *is*.
 > Read it before touching scoring, persistence, sound, or screens.
@@ -42,7 +42,15 @@ account, no server, and no network permission.
 
 - `/` Home: Start / **Rematch** (session-first, archive-fallback) / Resume / Archives,
   settings (sound, haptics, dark mode, ask-fielder, **battery saver**), data backup.
-- `/setup`: teams, batting-first, format, squad XIs (when tracking is on).
+- `/setup`: two tabs. **1. FORMAT & RULES** is the shape of the match — 2-up
+  team fields, a batting-first slab pair, OVERS / PLAYERS bento steppers, six
+  rule chips (wide/no-ball cycle 0/1/2, `ADV EXTRAS` is a phone setting tagged
+  `PHONE`), and the common-player row when double-side is on. **2. SQUADS** is
+  the picker — team slabs, pinned search + add, a both-squads ledger, the
+  picked XI pinned while it fits, then the pool by appearances (most innings
+  first, then name; a tap never reorders it; a player in the other XI is
+  hidden). `TRACK STATS` in the AppBar turns tab 2 on; with it off the footer
+  starts the match.
 - `/scoring` → mid-match config sheet (bento): OVERS / PLAYERS tiles, five
   rule chips, both XIs as side-by-side columns, one bench pool with `+TEAM`
   assignment and `＋ NEW` (create → club → bench), then DECLARE WINNER and
@@ -56,7 +64,8 @@ account, no server, and no network permission.
 - Every screen outside the score surface is built from one chrome kit in
   `lib/screens/widgets.dart`: `RectAppBar`, `RectCard` (plain or inverted),
   `SectionBand`, `FieldLabel`, `SettingsRow` + `RectToggle`, `RectField`,
-  `SheetHeader`, `UnderlineTabs`, `DetailRow`, `PlayerRow`, `RectBtn`.
+  `SheetHeader`, `UnderlineTabs`, `DetailRow`, `PlayerRow`, `RectBtn`,
+  `BentoTile` + `BentoStepper`, `RuleChip`.
 
 ## Data keys (`shared_preferences`, source of truth)
 

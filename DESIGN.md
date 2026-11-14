@@ -316,10 +316,17 @@ instrument. Rounded corners here are 8–18px, never 999.
 - **Tile:** `surface` fill, 1.5px `surfaceOutline`, `radiusMd`, 12dp padding,
   10px `w700` tracked `ink70` label above the control. Two tiles may sit side by
   side. Inside a `soft` panel a tile drops to `surface` fill and a 1px rule.
-- **Rule chip:** two-state, min height 44dp, 8px radius. **Active** = solid
-  `primaryFill` with `onPrimaryFill`. **Inactive** = `surface` with a 1.5px
-  `surfaceOutline` and `onSurface` ink. The chip always shows its state in words
-  (`ON` / `OFF`, `+1` / `+0`, `ONE` / `NONE`), never by colour alone.
+- **Stepper:** two 44dp rectangular keys (`radiusSm`, `surfaceContainerHighest`)
+  flanking the value in `w900` 28px `tabularFigures`, inside a `BentoTile`. A
+  key at its bound is `lockedFill`/`lockedInk` with no tap. Never a circular
+  `IconButton`: a pastel circle next to a hard frame reads as stock Material.
+- **Rule chip:** two- or three-state, min height 48dp, 8px radius. **Active** =
+  solid `primaryFill` with `onPrimaryFill`. **Inactive** = `surface` with a
+  1.5px `surfaceOutline` and `onSurface` ink. The chip always shows its state in
+  words (`ON` / `OFF`, `+1` / `+0`, `ONE` / `NONE`), never by colour alone. A
+  chip may cycle through three values (`+0` → `+1` → `+2`) rather than opening a
+  picker. A setting that outlives the match carries a `PHONE` micro-tag under
+  its label so it is not mistaken for a match rule.
 
 ### Cards and containers — `RectCard`
 
@@ -352,15 +359,32 @@ keyboard never covers the field or its confirm button.
 - **Locked/disabled** = solid `lockedFill`, `lockedInk`, and a lock glyph (or the
   caller's `trailing`). The subtitle carries the reason.
 - Divider: 1px solid `borderRow`, full opacity, bottom edge only.
-- A person is always a row. Never a chip, never a pill.
+- A person is a row. Never a chip, never a pill. A picker may carry its state on
+  the right in words instead of a subtitle (`XI FULL`, a check), and a two-up
+  slab grid is allowed **only** for a short roster where every name still fits
+  on one line — never at the cost of a truncated name.
+- **Hierarchy:** a list of people leads with the ones who actually play
+  (`playerAppearances`, then name). Selection is never a sort key: a tap must
+  not reorder the list under the thumb. A picked block may pin above the rest
+  (opaque `surface`, 1.5px bottom rule, no shadow) while it fits the viewport.
 
 ### Navigation
 
 AppBar: flat, `scaffoldBg` background, elevation 0, no surface tint, uppercase
-`w800` 15px title, 22dp icon actions each in a 48dp target with a tooltip. Tabs
-are underlined text (`UnderlineTabs`): the open one carries the `accent` on both
-its label and its 2.5px rule, the rest sit at `ink70`, and nothing moves when
-selection changes.
+`w800` 15px title, 22dp icon actions each in a 48dp target with a tooltip. One
+compact `RuleChip` may sit in the actions as a mode switch (`TRACK STATS
+ON/OFF`) when the mode changes what the screen contains — it states its state in
+words, so it is not an icon action. Tabs are underlined text (`UnderlineTabs`):
+the open one carries the `accent` on both its label and its 2.5px rule, the rest
+sit at `ink70`, and nothing moves when selection changes.
+
+**Tabbed workspaces.** A long form splits into one tab per stage, never more than
+two: `1. FORMAT & RULES`, `2. SQUADS (n/cap)`. The strip sits directly under the
+AppBar and is absent when the second stage cannot exist (tracking off). A tab
+that appears or disappears never discards what was entered in it. The footer CTA
+advances the stage (`NEXT: PICK SQUADS`) and only the last stage starts the
+work; a validation failure on an earlier stage sends the user back to it rather
+than failing silently.
 
 Page transitions are intentionally **instant** so route changes never animate
 against a live scoreboard, celebration or strip glide. Sheets settle in 280ms
@@ -488,7 +512,9 @@ only press feedback that survives sunlight.
 ## 10. Accessibility
 
 - Every interactive target is at least 48dp; every icon-only control has a
-  `tooltip`, which is also its screen-reader label.
+  `tooltip`, which is also its screen-reader label. The one exception is a
+  paired stepper key inside a two-up tile, which is 44dp — the width it would
+  cost would break the value's `w900` numeral.
 - One coherent screen-reader sentence per scoreboard, not a pile of bare
   numerals.
 - Never encode state in colour alone: a chip says `ON`, a locked row says why, a

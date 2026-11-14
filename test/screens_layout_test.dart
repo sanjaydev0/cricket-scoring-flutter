@@ -70,30 +70,81 @@ void main() {
   testWidgets('the setup screen fits a phone with both squads', (tester) async {
     final s = fixture();
     await phone(tester, SetupScreen(s));
-    // Turn tracking on so the squad rows are on screen.
-    await scrollTo(tester, find.text('Track players + stats'));
-    await tester.tap(find.text('Track players + stats'));
+    // Tracking lives in the AppBar; turning it on reveals the squads tab.
+    await tester.tap(find.text('TRACK STATS'));
     await tester.pumpAndSettle();
-    await scrollTo(tester, find.byTooltip('Add player'));
+    expect(find.text('1. FORMAT & RULES'), findsOneWidget);
+    expect(find.text('NEXT: PICK SQUADS'), findsOneWidget);
+    await tester.tap(find.textContaining('2. SQUADS'));
+    await tester.pumpAndSettle();
     expect(find.byTooltip('Add player'), findsOneWidget);
+    expect(find.text('START SCORING'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the team rows switch which squad is open', (tester) async {
+  testWidgets('a player picked for one squad leaves the other list', (
+    tester,
+  ) async {
     final s = fixture();
     await phone(tester, SetupScreen(s));
-    await scrollTo(tester, find.text('Track players + stats'));
-    await tester.tap(find.text('Track players + stats'));
+    await tester.tap(find.text('TRACK STATS'));
     await tester.pumpAndSettle();
-    await scrollTo(tester, find.byTooltip('Add player'));
-    // Team A is open by default: its players are listed.
-    expect(find.textContaining('Player 1'), findsWidgets);
-    // Opening Team B swaps the list over.
-    await tester.ensureVisible(find.text('RED'));
+    await tester.tap(find.textContaining('2. SQUADS'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('RED'));
+    await tester.tap(find.widgetWithText(PlayerRow, 'Batter 1'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Batter 1'), findsWidgets);
+    // The pick joins the pinned XI block, and the ledger names both sides.
+    expect(find.widgetWithText(PlayerRow, 'Batter 1'), findsOneWidget);
+    expect(find.text('BLUE'), findsWidgets);
+    // Switching to RED hides it: nobody plays for two XIs.
+    await tester.tap(find.byKey(const Key('squad-slab-B')));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(PlayerRow, 'Batter 1'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tracking off hides the squads tab and offers start', (
+    tester,
+  ) async {
+    final s = fixture();
+    await phone(tester, SetupScreen(s));
+    expect(find.textContaining('2. SQUADS'), findsNothing);
+    expect(find.text('START SCORING'), findsOneWidget);
+    await scrollTo(tester, find.text('DOUBLE-SIDE'));
+    expect(find.text('WIDE PENALTY'), findsOneWidget);
+    expect(find.text('ADV EXTRAS'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the squad pool leads with the most-played players', (
+    tester,
+  ) async {
+    final s = fixture();
+    s.playerAppearances[s.clubRoster
+            .firstWhere((p) => p.name == 'Player 4')
+            .id] =
+        9;
+    await phone(tester, SetupScreen(s));
+    await tester.tap(find.text('TRACK STATS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('2. SQUADS'));
+    await tester.pumpAndSettle();
+    final top = tester
+        .getTopLeft(find.widgetWithText(PlayerRow, 'Player 4'))
+        .dy;
+    final next = tester
+        .getTopLeft(find.widgetWithText(PlayerRow, 'Batter 1'))
+        .dy;
+    expect(top, lessThan(next), reason: 'most innings played comes first');
+    // Picking is not a sort key: the pool does not reshuffle under the thumb.
+    await tester.tap(find.widgetWithText(PlayerRow, 'Player 4'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.widgetWithText(PlayerRow, 'Batter 1')).dy,
+      lessThan(
+        tester.getTopLeft(find.widgetWithText(PlayerRow, 'Batter 2')).dy,
+      ),
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -114,7 +165,7 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Player 1'), findsWidgets);
+    expect(find.textContaining('Batter 1'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
@@ -190,7 +241,7 @@ void main() {
     s.score(action: 'FOUR');
     await phone(tester, ScorecardScreen(store: s, inningsNo: 1));
     // Player 1 batted; the pill says so.
-    expect(find.textContaining('Player 1'), findsWidgets);
+    expect(find.textContaining('Batter 1'), findsWidgets);
     // The second innings has not started: its pill says so and is dimmed.
     expect(find.text('yet to bat'), findsOneWidget);
     expect(tester.takeException(), isNull);

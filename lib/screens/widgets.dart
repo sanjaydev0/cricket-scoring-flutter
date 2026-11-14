@@ -211,65 +211,241 @@ class TeamDot extends StatelessWidget {
   }
 }
 
-/// − value + stepper.
-class StepperRow extends StatelessWidget {
+/// One bento tile: a micro-label above one control.
+///
+/// Two tiles may sit side by side. The frame is what separates them in
+/// sunlight — never a shadow (`DESIGN.md` §5).
+class BentoTile extends StatelessWidget {
+  final String label;
+  final Widget child;
+  const BentoTile({required this.label, required this.child, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final sp = context.spacing;
+    final t = context.tokens;
+    return Container(
+      padding: EdgeInsets.all(sp.sm + sp.xs),
+      decoration: BoxDecoration(
+        color: t.surface,
+        border: Border.all(color: t.surfaceOutline, width: 1.5),
+        borderRadius: BorderRadius.circular(sp.radiusMd),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label.toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.2,
+              color: t.ink70,
+            ),
+          ),
+          SizedBox(height: sp.xs),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+/// A bento tile whose control is a rectangular − value + stepper.
+///
+/// The keys are 44dp squares with an 8px radius: a pastel circular icon button
+/// reads as stock Material and disappears next to the tile's hard frame.
+class BentoStepper extends StatelessWidget {
   final String label;
   final int value;
   final int min;
   final int max;
   final ValueChanged<int> onChanged;
-  final String? hint;
-  const StepperRow({
+  const BentoStepper({
     required this.label,
     required this.value,
     required this.min,
     required this.max,
     required this.onChanged,
-    this.hint,
     super.key,
   });
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
-              if (hint != null)
-                Text(
-                  hint!,
-                  style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
-                ),
-            ],
-          ),
-        ),
-        IconButton.filledTonal(
-          onPressed: value > min ? () => onChanged(value - 1) : null,
-          tooltip: label.isEmpty ? 'Decrease' : 'Decrease $label',
-          icon: const Icon(Icons.remove),
-        ),
-        SizedBox(
-          width: 40,
-          // ScaleDown: the stepper keeps its rhythm at a 2x system text size
-          // instead of letting a two-digit value overflow a 40dp box.
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              '$value',
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+    final sp = context.spacing;
+    final t = context.tokens;
+
+    Widget key(IconData icon, bool on, int delta) {
+      final tip = delta < 0 ? 'Decrease $label' : 'Increase $label';
+      return Semantics(
+        button: true,
+        enabled: on,
+        label: tip,
+        child: Tooltip(
+          message: tip,
+          child: InkWell(
+            onTap: on ? () => onChanged(value + delta) : null,
+            borderRadius: BorderRadius.circular(sp.radiusSm),
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: on ? cs.surfaceContainerHighest : t.lockedFill,
+                borderRadius: BorderRadius.circular(sp.radiusSm),
+              ),
+              child: Icon(
+                icon,
+                size: 20,
+                color: on ? cs.onSurface : t.lockedInk,
+              ),
             ),
           ),
         ),
-        IconButton.filledTonal(
-          onPressed: value < max ? () => onChanged(value + 1) : null,
-          tooltip: label.isEmpty ? 'Increase' : 'Increase $label',
-          icon: const Icon(Icons.add),
+      );
+    }
+
+    return BentoTile(
+      label: label,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          key(Icons.remove, value > min, -1),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              // ScaleDown: a two-digit value keeps the tile's rhythm at a 2x
+              // system text size instead of overflowing its box.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '$value',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w900,
+                    height: 1,
+                    color: t.onSurface,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          key(Icons.add, value < max, 1),
+        ],
+      ),
+    );
+  }
+}
+
+/// A two- or three-state rule chip.
+///
+/// **Active** is a solid `primaryFill` with `onPrimaryFill`; **inactive** is
+/// `surface` behind a 1.5px `surfaceOutline`. The state is always written in
+/// words (`ON`/`OFF`, `+1`/`+0`), never left to colour alone.
+///
+/// [compact] is the AppBar variant: one line, 36dp tall, sitting inside a 48dp
+/// target. [tag] adds a micro-label for a setting that outlives the match.
+class RuleChip extends StatelessWidget {
+  final String label;
+  final String value;
+  final bool active;
+  final VoidCallback? onTap;
+  final bool compact;
+  final String? tag;
+
+  /// True inside a grid cell (label takes the spare width and ellipses).
+  /// False inside a `Wrap`, where the chip sizes to its own text.
+  final bool fillWidth;
+  const RuleChip({
+    required this.label,
+    required this.value,
+    required this.active,
+    required this.onTap,
+    this.compact = false,
+    this.tag,
+    this.fillWidth = true,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final sp = context.spacing;
+    final t = context.tokens;
+    final ink = active ? t.onPrimaryFill : t.onSurface;
+    final quiet = active ? t.onPrimaryFill : t.ink70;
+    final labelBlock = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label.toUpperCase(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: compact ? 9.5 : 9,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 0.8,
+            color: ink,
+          ),
         ),
+        if (tag != null)
+          Text(
+            tag!.toUpperCase(),
+            maxLines: 1,
+            style: TextStyle(
+              fontSize: 7.5,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 1,
+              color: quiet,
+            ),
+          ),
       ],
+    );
+    return Semantics(
+      button: true,
+      toggled: active,
+      label: '$label $value',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(sp.radiusSm),
+        child: Container(
+          constraints: BoxConstraints(minHeight: compact ? 36 : 48),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? sp.sm : 10,
+            vertical: compact ? 0 : 6,
+          ),
+          decoration: BoxDecoration(
+            color: active ? t.primaryFill : t.surface,
+            border: Border.all(
+              color: active ? t.primaryFill : t.surfaceOutline,
+              width: 1.5,
+            ),
+            borderRadius: BorderRadius.circular(sp.radiusSm),
+          ),
+          child: Row(
+            mainAxisSize: fillWidth ? MainAxisSize.max : MainAxisSize.min,
+            children: [
+              if (fillWidth) Expanded(child: labelBlock) else labelBlock,
+              const SizedBox(width: 6),
+              Text(
+                value.toUpperCase(),
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: compact ? 10.5 : 12.5,
+                  fontWeight: FontWeight.w900,
+                  height: 1,
+                  color: ink,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -610,6 +786,9 @@ class PlayerRow extends StatelessWidget {
 
   final VoidCallback? onTap;
 
+  /// Secondary action (career figures). Never changes selection.
+  final VoidCallback? onLongPress;
+
   const PlayerRow({
     super.key,
     required this.name,
@@ -619,6 +798,7 @@ class PlayerRow extends StatelessWidget {
     this.blockedReason,
     this.trailing,
     this.onTap,
+    this.onLongPress,
   });
 
   @override
@@ -636,6 +816,7 @@ class PlayerRow extends StatelessWidget {
     final ink = selected ? t.onPrimaryFill : (dim ? t.lockedInk : cs.onSurface);
     return InkWell(
       onTap: enabled ? onTap : null,
+      onLongPress: enabled ? onLongPress : null,
       child: Container(
         // 48dp minimum: a name row is a target, not a line of text.
         constraints: const BoxConstraints(minHeight: 48),
