@@ -61,7 +61,7 @@ no live room. Every font and sound is bundled.
 | `scaffoldBg` | the canvas behind cards | `#EEF2F7` | `#000000` |
 | `surface` | card, sheet and control fill | `#FFFFFF` | `#161517` |
 | `surfaceTint` | tinted panel, raised group, inset block | `#F6F8FB` | `#1F1E21` |
-| `primaryFill` | the "chosen / go" plate: primary buttons, selected rows, header bands | `#101A26` | `#FFFFFF` |
+| `primaryFill` | the "chosen / go" plate: primary buttons, header bands, inverted cards | `#101A26` | `#FFFFFF` |
 | `onPrimaryFill` | ink on `primaryFill` | white | `#0A0A0A` |
 | `onSurface` | primary body ink: names, titles, values | `#111822` | `#FFFFFF` |
 | `ink90` | a heading just under `onSurface`: table headers, sheet titles | `#2A3441` | `#E6E6E6` |
@@ -354,15 +354,21 @@ keyboard never covers the field or its confirm button.
 
 - `PlayerRow` 48dp min, `DetailRow` 54dp min: name left in w700, subtitle
   beneath in w600 `ink70`, the value or affordance right.
-- **Selected** = solid `primaryFill` slab with `onPrimaryFill` text and a filled
-  radio. Not a tint, not a checkmark alone, not the accent.
+- **Selected** = the row keeps its `surface` and gains a 4dp solid spine on the
+  left — `primaryFill`, or the caller's team colour in a squad picker — plus a
+  filled radio in the same ink. Never a plate, never inverted ink: a column of
+  dark slabs reads as an event and buries the name. A tint alone is not a
+  selection either.
 - **Locked/disabled** = solid `lockedFill`, `lockedInk`, and a lock glyph (or the
-  caller's `trailing`). The subtitle carries the reason.
+  caller's `trailing`). The subtitle carries the reason. Locked wins over
+  selected: the spine stays, the fill and ink go locked.
 - Divider: 1px solid `borderRow`, full opacity, bottom edge only.
-- A person is a row. Never a chip, never a pill. A picker may carry its state on
-  the right in words instead of a subtitle (`XI FULL`, a check), and a two-up
-  slab grid is allowed **only** for a short roster where every name still fits
-  on one line — never at the cost of a truncated name.
+- A person is a row. Never a chip, never a pill. A picker states its choice on
+  the right as a radio (`◉` picked, `○` available). A list blocked by a cap
+  hides what cannot be picked and states the cap once (`XI FULL · 6 OF 6`)
+  rather than dimming a column of names; a row blocked for any other reason says
+  why in words. A two-up slab grid is allowed **only** for a short roster where
+  every name still fits on one line — never at the cost of a truncated name.
 - **Hierarchy:** a list of people leads with the ones who actually play
   (`playerAppearances`, then name). Selection is never a sort key: a tap must
   not reorder the list under the thumb. A picked block may pin above the rest

@@ -771,8 +771,14 @@ class PlayerRow extends StatelessWidget {
   /// Secondary line under the name (role, style, figures). Null hides it.
   final String? subtitle;
 
-  /// True when this row is the chosen one — renders the filled indicator.
+  /// True when this row is the chosen one — renders a 4dp spine and a filled
+  /// radio. The row never inverts: a column of dark plates is unreadable in
+  /// sun and reads as an event.
   final bool selected;
+
+  /// Colour of the selection spine. Defaults to `primaryFill`; a squad picker
+  /// passes the team colour so the row says *which* XI it belongs to.
+  final Color? spine;
 
   /// Tapping does nothing and the row is dimmed (XI full, just bowled, …).
   final bool enabled;
@@ -794,6 +800,7 @@ class PlayerRow extends StatelessWidget {
     required this.name,
     this.subtitle,
     this.selected = false,
+    this.spine,
     this.enabled = true,
     this.blockedReason,
     this.trailing,
@@ -807,74 +814,89 @@ class PlayerRow extends StatelessWidget {
     final t = context.tokens;
     final dim = !enabled;
     final sub = subtitle ?? blockedReason;
-    // Selection and lock are solid fills, never an opacity. A 45%-alpha name
-    // turned into a smudge at 10,000 lux; the fill keeps the ink at full
-    // contrast in both themes.
-    final fill = selected
-        ? t.primaryFill
-        : (dim ? t.lockedFill : Colors.transparent);
-    final ink = selected ? t.onPrimaryFill : (dim ? t.lockedInk : cs.onSurface);
-    return InkWell(
-      onTap: enabled ? onTap : null,
-      onLongPress: enabled ? onLongPress : null,
-      child: Container(
-        // 48dp minimum: a name row is a target, not a line of text.
-        constraints: const BoxConstraints(minHeight: 48),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-        decoration: BoxDecoration(
-          color: fill,
-          // Solid 1px, never 50% alpha: a half-transparent rule disappears
-          // outdoors and the rows run together.
-          border: Border(bottom: BorderSide(color: t.borderRow)),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 14,
-                      color: ink,
-                    ),
-                  ),
-                  if (sub != null)
+    // Locked is the only fill a row may take. Selection is a spine and a radio,
+    // never a plate: inverting the row made a picked name look like an event.
+    final fill = dim ? t.lockedFill : Colors.transparent;
+    final ink = dim ? t.lockedInk : cs.onSurface;
+    final quietInk = dim ? t.lockedInk : cs.onSurfaceVariant;
+    final edge = selected ? (spine ?? t.primaryFill) : null;
+    return Semantics(
+      button: true,
+      selected: selected,
+      enabled: enabled,
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        onLongPress: enabled ? onLongPress : null,
+        child: Container(
+          // 48dp minimum: a name row is a target, not a line of text.
+          constraints: const BoxConstraints(minHeight: 48),
+          // The spine is drawn inside the padding box, so the left pad shrinks
+          // by its width and every name stays on the same vertical line
+          // whether its row is picked or not.
+          padding: EdgeInsets.only(
+            left: edge == null ? 10 : 6,
+            right: 10,
+            top: 9,
+            bottom: 9,
+          ),
+          decoration: BoxDecoration(
+            color: fill,
+            border: Border(
+              left: edge == null
+                  ? BorderSide.none
+                  : BorderSide(color: edge, width: 4),
+              // Solid 1px, never 50% alpha: a half-transparent rule disappears
+              // outdoors and the rows run together.
+              bottom: BorderSide(color: t.borderRow),
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
                     Text(
-                      sub,
+                      name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: selected
-                            ? t.onPrimaryFill
-                            : (dim ? t.lockedInk : cs.onSurfaceVariant),
+                        fontWeight: FontWeight.w800,
+                        fontSize: 14,
+                        color: ink,
                       ),
                     ),
-                ],
+                    if (sub != null)
+                      Text(
+                        sub,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: quietInk,
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-            if (trailing != null)
-              trailing!
-            // A lock glyph, not a faded radio: the umpire has to see *why* the
-            // row will not respond.
-            else if (dim)
-              Icon(Icons.lock_outline, size: 18, color: t.lockedInk)
-            else
-              Icon(
-                selected
-                    ? Icons.radio_button_checked
-                    : Icons.radio_button_unchecked,
-                size: 20,
-                color: selected ? t.onPrimaryFill : cs.onSurfaceVariant,
-              ),
-          ],
+              if (trailing != null)
+                trailing!
+              // A lock glyph, not a faded radio: the umpire has to see *why*
+              // the row will not respond.
+              else if (dim)
+                Icon(Icons.lock_outline, size: 18, color: t.lockedInk)
+              else
+                Icon(
+                  selected
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
+                  size: 20,
+                  color: selected ? edge! : t.mutedInk,
+                ),
+            ],
+          ),
         ),
       ),
     );

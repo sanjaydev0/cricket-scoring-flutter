@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:cricket_scoring/core/theme/app_tokens.dart';
 import 'package:cricket_scoring/models.dart';
 import 'package:cricket_scoring/screens/player_sheets.dart';
 import 'package:cricket_scoring/screens/club.dart';
@@ -100,6 +101,70 @@ void main() {
     await tester.tap(find.byKey(const Key('squad-slab-B')));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(PlayerRow, 'Batter 1'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a picked player is a spine and a radio, not a dark plate', (
+    tester,
+  ) async {
+    final s = fixture();
+    await phone(tester, SetupScreen(s));
+    await tester.tap(find.text('TRACK STATS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('2. SQUADS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(PlayerRow, 'Batter 1'));
+    await tester.pumpAndSettle();
+
+    final row = find.widgetWithText(PlayerRow, 'Batter 1');
+    // The affordance is a radio on the right, and it is filled once picked.
+    expect(
+      find.descendant(
+        of: row,
+        matching: find.byIcon(Icons.radio_button_checked),
+      ),
+      findsOneWidget,
+    );
+    // The pool still offers empty radios, so the pick reads as one checklist.
+    expect(find.byIcon(Icons.radio_button_unchecked), findsWidgets);
+
+    final box = tester.widget<Container>(
+      find.descendant(of: row, matching: find.byType(Container)).first,
+    );
+    final deco = box.decoration! as BoxDecoration;
+    // Selection never inverts the row: no primaryFill plate behind the name.
+    expect(deco.color, isNot(DesignTokens.light.primaryFill));
+    // It is a 4dp solid spine in the active team's colour instead.
+    final border = deco.border! as Border;
+    expect(border.left.width, 4);
+    expect(border.left.color, const Color(MatchStore.teamAColor));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a full XI hides the pool and says why', (tester) async {
+    final s = fixture();
+    s.draft.playersPerSide = 2;
+    await phone(tester, SetupScreen(s));
+    await tester.tap(find.text('TRACK STATS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('2. SQUADS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(PlayerRow, 'Batter 1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(PlayerRow, 'Batter 2'));
+    await tester.pumpAndSettle();
+
+    // At cap the pool is gone rather than greyed out with an XI FULL tag.
+    expect(find.textContaining('XI FULL'), findsOneWidget);
+    expect(find.widgetWithText(PlayerRow, 'Batter 3'), findsNothing);
+    expect(find.widgetWithText(PlayerRow, 'Player 1'), findsNothing);
+    // The two picks are still there, radios filled.
+    expect(find.byIcon(Icons.radio_button_checked), findsNWidgets(2));
+    // Freeing a slot brings the pool straight back.
+    await tester.tap(find.widgetWithText(PlayerRow, 'Batter 1'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('XI FULL'), findsNothing);
+    expect(find.widgetWithText(PlayerRow, 'Batter 3'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

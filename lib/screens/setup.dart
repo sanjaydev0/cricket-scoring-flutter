@@ -607,7 +607,7 @@ class _SetupScreenState extends State<SetupScreen> {
               SnackBar(
                 content: Text(
                   full
-                      ? 'XI full at $cap — raise players per side first.'
+                      ? 'XI full at $cap — remove a player, or raise players per side.'
                       : 'No eligible players — add to a squad first.',
                 ),
               ),
@@ -858,7 +858,9 @@ class _SetupScreenState extends State<SetupScreen> {
     if (sel.length >= cap) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('XI full at $cap — raise players per side first.'),
+          content: Text(
+            'XI full at $cap — remove a player, or raise players per side.',
+          ),
         ),
       );
       return;
@@ -872,7 +874,9 @@ class _SetupScreenState extends State<SetupScreen> {
     if (sel.length >= cap) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('XI full at $cap — raise players per side first.'),
+          content: Text(
+            'XI full at $cap — remove a player, or raise players per side.',
+          ),
         ),
       );
       return;
@@ -918,6 +922,10 @@ class _SetupScreenState extends State<SetupScreen> {
     final ledger = (sel.isNotEmpty || other.isNotEmpty)
         ? _ledger(context)
         : null;
+    // At cap the pool has nothing legal to offer, so it is gone rather than
+    // dimmed: a column of greyed names with an XI FULL tag is noise, not
+    // information. Removing a player brings it straight back.
+    final full = sel.length >= cap;
     return LayoutBuilder(
       builder: (context, box) {
         // The picked XI is never hidden behind the pool: it pins while it fits
@@ -943,7 +951,7 @@ class _SetupScreenState extends State<SetupScreen> {
               )
             else if (selected.isNotEmpty)
               SliverToBoxAdapter(child: _selectedBlock(context, selected)),
-            if (pool.isEmpty)
+            if (pool.isEmpty && !full)
               const SliverToBoxAdapter(
                 child: EmptyState(
                   compact: true,
@@ -952,28 +960,36 @@ class _SetupScreenState extends State<SetupScreen> {
                   message: 'Add one with the + above, or build the roster first in CLUB + PLAYERS.',
                 ),
               )
+            else if (full)
+              // At cap the pool has nothing legal to offer, so it is gone
+              // rather than dimmed: a column of greyed names with an XI FULL
+              // tag is noise, not information. Removing a player brings it
+              // straight back.
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                  child: Text(
+                    'XI FULL · $cap OF $cap — REMOVE A PLAYER TO SWAP',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.2,
+                      color: t.ink70,
+                    ),
+                  ),
+                ),
+              )
             else
               SliverList(
                 delegate: SliverChildBuilderDelegate((context, i) {
                   final p = pool[i];
-                  final full = sel.length >= cap;
                   return Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
+                    // No trailing override: an available player carries the
+                    // default empty radio, so the pick reads as one checklist
+                    // rather than a list of add buttons.
                     child: PlayerRow(
                       name: p.name,
-                      enabled: !full,
-                      // The reason is written, never implied by a fade.
-                      trailing: full
-                          ? Text(
-                              'XI FULL',
-                              style: TextStyle(
-                                fontSize: 9,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 0.6,
-                                color: t.lockedInk,
-                              ),
-                            )
-                          : Icon(Icons.add, size: 18, color: t.mutedInk),
                       onTap: () => setState(() => sel.add(p.id)),
                       onLongPress: () => _showStats(context, p),
                     ),
@@ -992,6 +1008,9 @@ class _SetupScreenState extends State<SetupScreen> {
   Widget _selectedBlock(BuildContext context, List<Player> players) {
     final t = context.tokens;
     final sel = _activeSel;
+    final spine = Color(
+      _activeIsA ? MatchStore.teamAColor : MatchStore.teamBColor,
+    );
     return Container(
       decoration: BoxDecoration(
         color: t.surface,
@@ -1005,7 +1024,7 @@ class _SetupScreenState extends State<SetupScreen> {
               child: PlayerRow(
                 name: p.name,
                 selected: true,
-                trailing: Icon(Icons.check, size: 18, color: t.onPrimaryFill),
+                spine: spine,
                 onTap: () => setState(() => sel.remove(p.id)),
                 onLongPress: () => _showStats(context, p),
               ),

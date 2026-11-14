@@ -450,7 +450,9 @@ void main() {
   test('archive round-trip keeps tracked sheets', () async {
     final s = MatchStore();
     s.createClub(name: 'Eagles');
-    final ids = [for (final n in ['A1', 'A2', 'B1', 'B2']) s.addPlayer(name: n)!.id];
+    final ids = [
+      for (final n in ['A1', 'A2', 'B1', 'B2']) s.addPlayer(name: n)!.id,
+    ];
     s.draft = MatchConfig(
       teamA: 'A',
       teamB: 'B',
@@ -478,16 +480,18 @@ void main() {
   test('deleting one archive keeps survivor sheets intact', () async {
     final s = MatchStore();
     s.createClub(name: 'Eagles');
-    final ids = [for (final n in ['A1', 'A2', 'B1', 'B2']) s.addPlayer(name: n)!.id];
+    final ids = [
+      for (final n in ['A1', 'A2', 'B1', 'B2']) s.addPlayer(name: n)!.id,
+    ];
     MatchConfig cfg() => MatchConfig(
-          teamA: 'A',
-          teamB: 'B',
-          totalOvers: 2,
-          playersPerSide: 4,
-          trackPlayers: true,
-          squadA: [ids[0], ids[1]],
-          squadB: [ids[2], ids[3]],
-        );
+      teamA: 'A',
+      teamB: 'B',
+      totalOvers: 2,
+      playersPerSide: 4,
+      trackPlayers: true,
+      squadA: [ids[0], ids[1]],
+      squadB: [ids[2], ids[3]],
+    );
     for (var m = 0; m < 2; m++) {
       s.draft = cfg();
       s.startMatch(s.draft);
@@ -531,7 +535,7 @@ void main() {
     final after = p.getString(MatchStore.kRoster);
     expect(after, before);
   });
-test('prepareRematch copies config and drops deleted players', () {
+  test('prepareRematch copies config and drops deleted players', () {
     final s = MatchStore();
     s.createClub(name: 'Eagles');
     final a1 = s.addPlayer(name: 'A1')!.id;
@@ -561,10 +565,12 @@ test('prepareRematch copies config and drops deleted players', () {
     expect(s.draft.trackPlayers, isFalse);
     expect(s.presetSquads, isTrue);
   });
-test('run-out honors chosen new batter at dismissal end', () {
+  test('run-out honors chosen new batter at dismissal end', () {
     final s = MatchStore();
     s.createClub(name: 'Eagles');
-    final ids = [for (final n in ['A1', 'A2', 'A3', 'B1', 'B2']) s.addPlayer(name: n)!.id];
+    final ids = [
+      for (final n in ['A1', 'A2', 'A3', 'B1', 'B2']) s.addPlayer(name: n)!.id,
+    ];
     s.draft = MatchConfig(
       teamA: 'A',
       teamB: 'B',

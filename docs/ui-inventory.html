@@ -76,6 +76,9 @@
   .m-row.locked{background:var(--locked);color:#0f172a}
   .m-row.sel{background:var(--carbon);color:#fff;border-bottom-color:var(--carbon)}
   .m-row .lk{font-size:12px;font-weight:900}
+  .m-row.spine{border-left:4px solid var(--carbon);padding-left:2px}
+  .m-row .rad{font-size:12px;font-weight:900;color:var(--muted)}
+  .m-row.spine .rad{color:var(--carbon)}
   .m-cols{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .m-team{border:1.5px solid var(--blue);border-radius:12px;overflow:hidden}
   .m-team.red{border-color:#dc2626}
@@ -161,8 +164,8 @@
       <h3>Setup · squads tab</h3><div class="id">screen.setup.squads</div><div class="ref">lib/screens/setup.dart · <code>_squadTab</code></div>
       <div class="mock"><div style="display:flex;gap:4px"><div class="m-chip2 on" style="flex:1">● BLUE 5/6</div><div class="m-chip2" style="flex:1">● RED 5/6</div></div><div style="height:4px"></div><div class="m-field">Search players</div><div style="height:4px"></div>
         <div class="m-card"><div class="body m-sub">● BLUE sanjay, naveen, shiva</div><div class="body m-sub">● RED narashimha, salam</div></div><div style="height:4px"></div>
-        <div class="m-row" style="background:#101a26;color:#fff">sanjay <span>✓</span></div><div class="m-row">ajay <span>XI FULL</span></div></div>
-      <p>Team slabs switch which XI is being picked; the ledger names both sides so a wrong-team pick is visible without switching. Picked players pin above the pool while the block fits the viewport (opaque surface, 1.5px rule, no shadow). The pool leads with most innings played, then name, and a tap never reorders it. A player already in the other XI is hidden, never greyed.</p>
+        <div class="m-row spine">sanjay <span class="rad">◉</span></div><div class="m-row spine">naveen <span class="rad">◉</span></div><div class="m-row">ajay <span class="rad">○</span></div></div>
+      <p>Team slabs switch which XI is being picked; the ledger names both sides so a wrong-team pick is visible without switching. Picked players pin above the pool while the block fits the viewport (opaque surface, 1.5px rule, no shadow) and are marked by a 4dp team-colour spine and a filled radio — never a dark plate. The pool leads with most innings played, then name, and a tap never reorders it. A player already in the other XI is hidden, never greyed; at cap the pool is hidden entirely and one line states <code>XI FULL · 6 OF 6 — REMOVE A PLAYER TO SWAP</code>.</p>
       <button class="copybtn" data-id="screen.setup.squads">COPY ID</button>
     </div>
     <div class="card" data-tags="scoring keypad hero strip live umpire main">
@@ -351,11 +354,11 @@
     <div class="card" data-tags="playerrow name row selected locked disabled lock radio">
       <h3>PlayerRow</h3><div class="id">widget.playerrow</div><div class="ref">lib/screens/widgets.dart · 48dp min, 18 call sites</div>
       <div class="mock">
-        <div class="m-row">Ravi Kumar <span>○</span></div>
-        <div class="m-row sel">Rohit Sharma <span>●</span></div>
+        <div class="m-row">Ravi Kumar <span class="rad">○</span></div>
+        <div class="m-row spine">Rohit Sharma <span class="rad">◉</span></div>
         <div class="m-row locked">Sanjay <span class="lk">🔒</span></div>
       </div>
-      <p>Selected = solid <code>primaryFill</code> slab. Locked = solid <code>lockedFill</code> + <code>lockedInk</code> + lock glyph, reason in the subtitle. Divider is 1px solid <code>borderRow</code>.</p>
+      <p>Selected = the row keeps its <code>surface</code> and gains a 4dp solid spine on the left (<code>primaryFill</code>, or the team colour in a squad picker) plus a filled radio. Never a plate, never inverted ink. Locked = solid <code>lockedFill</code> + <code>lockedInk</code> + lock glyph, reason in the subtitle, and locked wins over selected. Divider is 1px solid <code>borderRow</code>.</p>
       <button class="copybtn" data-id="widget.playerrow">COPY ID</button>
     </div>
     <div class="card" data-tags="detailrow person line value label">
@@ -573,7 +576,7 @@
     <div class="card" data-tags="profile pin unlock local create continue without"><h3>Profiles</h3><div class="id">club.profile</div><div class="mock"><div class="m-rectbtn">CREATE PROFILE</div><div style="height:4px"></div><div class="m-rectbtn sec">CONTINUE WITHOUT</div></div><p>Name + 4-digit PIN chips; never a hard lock.</p><button class="copybtn" data-id="club.profile">COPY ID</button></div>
     <div class="card" data-tags="roster row avatar role active rename search add bulk"><h3>Roster rows</h3><div class="id">club.roster</div><div class="mock"><div class="m-card"><div class="m-srow"><span><b style="font-size:11px">RS</b> Rohit Sharma<small>Batter • RHB • none</small></span><span><small>MATCHES</small>3 ›</span></div></div></div><p>Search field, +ADD, role chips, BULK ADD paste-a-list, active toggle, rename — all in the player sheet, so the row stays scannable on a phone.</p><button class="copybtn" data-id="club.roster">COPY ID</button></div>
     <div class="card" data-tags="career batting bowling fielding tabs average economy strike"><h3>Career profile sheet</h3><div class="id">club.career</div><div class="mock"><table class="m-table"><tr><th>BATTING</th><th class="n">Runs 120</th><th class="n">Avg 40.0</th><th class="n">SR 133.3</th></tr><tr><td>BOWLING</td><td class="n">6 wkts</td><td class="n">Econ 7.50</td><td class="n">Best 3/12</td></tr></table></div><p>Undefined stats show <b>—</b>, never 0. Matches/W/L and fielding counts included.</p><button class="copybtn" data-id="club.career">COPY ID</button></div>
-    <div class="card" data-tags="setup squad xi picker rows bench validation"><h3>Squad pickers (setup)</h3><div class="id">club.squad</div><div class="mock"><div class="m-sheet"><b style="font-size:12px">TEAM A XI (5 picked)</b><div style="margin-top:6px"><div class="m-row sel">Rohit <span>●</span></div><div class="m-row">Vikram <span>○</span></div></div></div></div><p>Name rows + search per side; ≥2 per side or tracking stays off.</p><button class="copybtn" data-id="club.squad">COPY ID</button></div>
+    <div class="card" data-tags="setup squad xi picker rows bench validation"><h3>Squad pickers (setup)</h3><div class="id">club.squad</div><div class="mock"><div class="m-sheet"><b style="font-size:12px">TEAM A XI (5 picked)</b><div style="margin-top:6px"><div class="m-row spine">Rohit <span class="rad">◉</span></div><div class="m-row">Vikram <span class="rad">○</span></div></div></div></div><p>Name rows + search per side; ≥2 per side or tracking stays off. The picker itself lives on <code>screen.setup.squads</code>.</p><button class="copybtn" data-id="club.squad">COPY ID</button></div>
   </div>
 </section>
 

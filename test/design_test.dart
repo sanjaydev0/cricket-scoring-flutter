@@ -73,11 +73,14 @@ void main() {
     expect(find.byIcon(Icons.lock_outline), findsOneWidget);
   });
 
-  testWidgets('a selected row is a solid slab, not a tint', (tester) async {
+  testWidgets('a selected row is a spine and a radio, not a plate', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       app(const PlayerRow(name: 'Rohit Sharma', selected: true, onTap: _noop)),
     );
-    final tokens = UmpireTheme.light().extension<DesignTokens>()!;
+    final theme = UmpireTheme.light();
+    final tokens = theme.extension<DesignTokens>()!;
     final box = tester.widget<Container>(
       find
           .descendant(
@@ -86,11 +89,20 @@ void main() {
           )
           .first,
     );
-    expect((box.decoration! as BoxDecoration).color, tokens.primaryFill);
+    final deco = box.decoration! as BoxDecoration;
+    // Selection never inverts the row: a column of dark plates read as an
+    // event and lost the name in sunlight.
+    expect(deco.color, isNot(tokens.primaryFill));
     expect(
       tester.widget<Text>(find.text('Rohit Sharma')).style!.color,
-      tokens.onPrimaryFill,
+      theme.colorScheme.onSurface,
     );
+    // The state is a 4dp solid spine plus a filled radio — a shape, not a
+    // tint, and not colour alone.
+    final border = deco.border! as Border;
+    expect(border.left.width, 4);
+    expect(border.left.color, tokens.primaryFill);
+    expect(find.byIcon(Icons.radio_button_checked), findsOneWidget);
   });
 
   test('both themes register the roles and the roles flip', () {

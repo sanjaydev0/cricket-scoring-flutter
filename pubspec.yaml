@@ -1,7 +1,7 @@
 name: cricket_scoring
 description: Gully Cricket Scorer - 100% offline, sunlight-optimized Flutter port.
 publish_to: 'none'
-version: 2.31.0+105
+version: 2.31.1+106
 
 environment:
   sdk: ^3.13.0
