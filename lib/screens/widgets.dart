@@ -830,26 +830,28 @@ class PlayerRow extends StatelessWidget {
         child: Container(
           // 48dp minimum: a name row is a target, not a line of text.
           constraints: const BoxConstraints(minHeight: 48),
-          // The spine is drawn inside the padding box, so the left pad shrinks
-          // by its width and every name stays on the same vertical line
-          // whether its row is picked or not.
-          padding: EdgeInsets.only(
-            left: edge == null ? 10 : 6,
+          padding: const EdgeInsets.only(
+            left: 10,
             right: 10,
             top: 9,
             bottom: 9,
           ),
           decoration: BoxDecoration(
             color: fill,
-            border: Border(
-              left: edge == null
-                  ? BorderSide.none
-                  : BorderSide(color: edge, width: 4),
-              // Solid 1px, never 50% alpha: a half-transparent rule disappears
-              // outdoors and the rows run together.
-              bottom: BorderSide(color: t.borderRow),
-            ),
+            // Solid 1px, never 50% alpha: a half-transparent rule disappears
+            // outdoors and the rows run together.
+            border: Border(bottom: BorderSide(color: t.borderRow)),
           ),
+          // The spine is painted *over* the row rule, not beside it. As a
+          // background border the miter notched the spine at every row, so a
+          // stack of picked names read as a dashed line instead of one bar.
+          // Foreground decoration takes no layout space, so the 10dp text
+          // inset stays identical whether the row is picked or not.
+          foregroundDecoration: edge == null
+              ? null
+              : BoxDecoration(
+                  border: Border(left: BorderSide(color: edge, width: 4)),
+                ),
           child: Row(
             children: [
               Expanded(

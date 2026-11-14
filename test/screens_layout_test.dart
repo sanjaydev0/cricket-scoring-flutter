@@ -134,8 +134,10 @@ void main() {
     final deco = box.decoration! as BoxDecoration;
     // Selection never inverts the row: no primaryFill plate behind the name.
     expect(deco.color, isNot(DesignTokens.light.primaryFill));
-    // It is a 4dp solid spine in the active team's colour instead.
-    final border = deco.border! as Border;
+    // It is a 4dp solid spine in the active team's colour instead, painted
+    // over the row rule so a stack of picks reads as one continuous bar.
+    final border =
+        (box.foregroundDecoration! as BoxDecoration).border! as Border;
     expect(border.left.width, 4);
     expect(border.left.color, const Color(MatchStore.teamAColor));
     expect(tester.takeException(), isNull);

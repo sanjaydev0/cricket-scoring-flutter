@@ -98,8 +98,10 @@ void main() {
       theme.colorScheme.onSurface,
     );
     // The state is a 4dp solid spine plus a filled radio — a shape, not a
-    // tint, and not colour alone.
-    final border = deco.border! as Border;
+    // tint, and not colour alone. The spine is a foreground border so the row
+    // rule cannot notch it.
+    final fg = box.foregroundDecoration! as BoxDecoration;
+    final border = fg.border! as Border;
     expect(border.left.width, 4);
     expect(border.left.color, tokens.primaryFill);
     expect(find.byIcon(Icons.radio_button_checked), findsOneWidget);
