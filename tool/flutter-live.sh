@@ -25,7 +25,10 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-watchexec --watch lib --exts dart --debounce 300ms --postpone -- \
+# --shell=none (-n) matters: watchexec 2.x otherwise joins the argv into one string and
+# runs it through $SHELL, so a zsh user got "bad pattern: [[" and hot reload never fired.
+# With -n the argv reaches bash intact.
+watchexec -n --watch lib --exts dart --debounce 300ms --postpone -- \
   bash -c '[[ -f "$1" ]] && kill -USR1 "$(cat "$1")" 2>/dev/null && echo "[hot reload]"' _ "$PID_FILE" &
 WATCH_PID=$!
 

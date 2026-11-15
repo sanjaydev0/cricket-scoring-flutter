@@ -168,6 +168,25 @@ No `flutter run`, build, APK, or full test suite unless the task is the daily Li
 Iterate on the **Linux desktop** build; cut an APK only once features and UI have settled.
 Linux preview is the lowest-RAM loop; APK builds are 10-20 minutes.
 
+**UI/UX iteration surface: `./tool/flutter-live.sh linux`, always.** Every visual check,
+correction, redesign and polish pass runs in that window — hot reload on every
+`lib/*.dart` save, the debug phone frame at 412×915, and a screenshot the agent can read:
+
+```bash
+./tool/flutter-live.sh linux &                                  # hot reload on save
+id=$(xdotool search --onlyvisible --class cricket_scoring | head -1)
+import -window "$id" /tmp/opencode/ui.png                       # look at it
+xdotool mousemove --window "$id" 639 294 click 1                # window-relative tap
+```
+
+The Linux window is titled with the binary name (`cricket_scoring`), not `CricScore`, and
+`--onlyvisible` matters: the plain search also returns a 10×10 helper window. The frame's
+own toolbar (Bezel / SafeArea / Native) sits above the phone, so crop when it gets in the
+way: `magick ui.png -crop 320x660+480+55 +repage phone.png`.
+
+Never iterate through `fast-install.sh`: a full arm64 release build plus install is 3-4
+minutes per look, and it is the slowest possible way to answer "does this row look right".
+
 ```bash
 # Daily UI loop: Linux desktop + watchexec auto hot reload
 ./tool/flutter-live.sh linux
