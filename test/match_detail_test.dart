@@ -176,6 +176,37 @@ void main() {
       expect(find.textContaining('CRR'), findsWidgets);
     });
 
+    testWidgets('names the striker once, in the batting row', (tester) async {
+      final s = fixture(overs: 2);
+      final blue = s.squadForTeam('BLUE');
+      s.setOpeners(blue[0].id, blue[1].id);
+      s.setBowler(s.squadForTeam('RED')[0].id);
+      s.score(action: 'RUNS', runs: 4);
+
+      await phone(tester, ScorecardScreen(store: s, inningsNo: 1));
+
+      // A now line above the BATTER band used to repeat the crease pair and
+      // the bowler's figures, all of which the two tables already state. The
+      // striker's name must appear exactly once — his batting row.
+      expect(find.textContaining('A1'), findsOneWidget);
+      expect(find.textContaining('•'), findsNothing);
+    });
+
+    testWidgets('a bowler row carries no penalty subline', (tester) async {
+      final s = fixture(overs: 2);
+      final blue = s.squadForTeam('BLUE');
+      s.setOpeners(blue[0].id, blue[1].id);
+      s.setBowler(s.squadForTeam('RED')[0].id);
+      s.score(action: 'WIDE');
+      expect(s.sheetFor(1)!.bowlingCards.first.penaltyRuns, greaterThan(0));
+
+      await phone(tester, ScorecardScreen(store: s, inningsNo: 1));
+
+      // The R column already includes the penalty; the subline that explained
+      // it was removed, so the bowler row is one line: name and figures.
+      expect(find.textContaining('penalty'), findsNothing);
+    });
+
     testWidgets('heads both tables with the column labels', (tester) async {
       final s = fixture(overs: 2);
       final blue = s.squadForTeam('BLUE');

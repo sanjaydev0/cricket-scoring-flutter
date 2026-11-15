@@ -155,8 +155,6 @@ class _MatchDetailState extends State<MatchDetail> {
             ),
           ),
           const SizedBox(height: 10),
-          if (sheet != null && _innings == m.currentInnings && !m.completed)
-            _nowLine(sheet),
           if (sheet == null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),
@@ -214,36 +212,6 @@ class _MatchDetailState extends State<MatchDetail> {
       selected: _innings == inningsNo,
       enabled: inn != null,
       onTap: inn == null ? null : () => setState(() => _innings = inningsNo),
-    );
-  }
-
-  /// One line: who is at the crease and who is bowling.
-  ///
-  /// The old three stacked rows were 160dp of screen for three names. One line
-  /// says the same thing in 24dp.
-  Widget _nowLine(InningsSheet sheet) {
-    final striker = sheet.striker;
-    final nonStriker = sheet.nonStriker;
-    final bowler = sheet.currentBowler;
-    final parts = <String>[];
-    if (striker != null) {
-      parts.add('${striker.name} ${striker.runs}*');
-    }
-    if (nonStriker != null) {
-      parts.add('${nonStriker.name} ${nonStriker.runs}*');
-    }
-    if (bowler != null) {
-      parts.add('${bowler.name} ${bowler.wickets}-${bowler.runsConceded}');
-    }
-    if (parts.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
-        parts.join('  •  '),
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
-      ),
     );
   }
 
@@ -580,29 +548,14 @@ class _MatchDetailState extends State<MatchDetail> {
             Row(
               children: [
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        c.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 14,
-                        ),
-                      ),
-                      if (c.penaltyRuns > 0)
-                        Text(
-                          'incl ${c.penaltyRuns} penalty',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: context.tokens.mutedInk,
-                          ),
-                        ),
-                    ],
+                  child: Text(
+                    c.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 14,
+                    ),
                   ),
                 ),
                 _num(c.oversDisplay, _widths[0]),

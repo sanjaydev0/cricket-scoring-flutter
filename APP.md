@@ -1,6 +1,6 @@
 # CricScore — App Anchor
 
-Version: 2.32.0
+Version: 2.32.1
 
 > **How to read this:** this file is the memory of what CricScore *is*.
 > Read it before touching scoring, persistence, sound, or screens.
