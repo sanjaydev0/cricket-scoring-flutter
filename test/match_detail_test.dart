@@ -193,6 +193,26 @@ void main() {
       expect(find.text('BOWLER'), findsOneWidget);
     });
 
+    testWidgets('a closed innings has no crease words', (tester) async {
+      final s = fixture(overs: 2);
+      final blue = s.squadForTeam('BLUE');
+      s.setOpeners(blue[0].id, blue[1].id);
+      s.setBowler(s.squadForTeam('RED')[0].id);
+      s.score(action: 'RUNS', runs: 1);
+      // Close the innings without running the break countdown: the widget's
+      // contract is "a closed innings has no crease", which is exactly this.
+      s.match!.innings1.completed = true;
+
+      await phone(tester, ScorecardScreen(store: s, inningsNo: 1));
+
+      // The striker id survives the last ball, so without a completed-innings
+      // guard the archive and the innings break would claim someone was still
+      // facing. A closed innings says "not out" instead.
+      expect(find.text('on strike'), findsNothing);
+      expect(find.text('at the other end'), findsNothing);
+      expect(find.text('not out'), findsNWidgets(2));
+    });
+
     testWidgets('an untracked innings still renders both bands', (
       tester,
     ) async {

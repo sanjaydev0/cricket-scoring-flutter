@@ -166,7 +166,7 @@ class _MatchDetailState extends State<MatchDetail> {
               ),
             )
           else ...[
-            _battingTable(store, sheet),
+            _battingTable(store, sheet, inn),
             _extrasRow(inn),
             _totalRow(inn),
             _yetToBat(store, sheet),
@@ -318,11 +318,16 @@ class _MatchDetailState extends State<MatchDetail> {
     child: child,
   );
 
-  Widget _battingTable(MatchStore store, InningsSheet sheet) {
+  Widget _battingTable(MatchStore store, InningsSheet sheet, Innings inn) {
     // Only the batters who actually walked out. A squad member who never
     // batted used to take a full dimmed row here — eight of them on a side
     // that had lost three wickets — and they are one line below the total now.
     final bat = sheet.battingCards;
+    // "on strike" and "at the other end" describe a crease that only exists
+    // while the innings is being scored. On a closed innings — the archive, the
+    // innings break, the result page — the striker id is still set, so without
+    // this the finished card would claim someone was still facing.
+    final live = !inn.completed;
     if (bat.isEmpty) {
       return _rowInset(
         Text(
@@ -345,7 +350,9 @@ class _MatchDetailState extends State<MatchDetail> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        c.playerId == sheet.strikerId ? '${c.name} *' : c.name,
+                        live && c.playerId == sheet.strikerId
+                            ? '${c.name} *'
+                            : c.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -354,7 +361,7 @@ class _MatchDetailState extends State<MatchDetail> {
                         ),
                       ),
                       Text(
-                        _dismissalLine(sheet, c),
+                        _dismissalLine(sheet, c, live: live),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -383,10 +390,13 @@ class _MatchDetailState extends State<MatchDetail> {
     );
   }
 
-  String _dismissalLine(InningsSheet sheet, BattingCard c) {
-    if (c.position == 0) return 'did not bat';
-    if (c.playerId == sheet.strikerId) return 'on strike';
-    if (c.playerId == sheet.nonStrikerId) return 'at the other end';
+  String _dismissalLine(
+    InningsSheet sheet,
+    BattingCard c, {
+    bool live = false,
+  }) {
+    if (live && c.playerId == sheet.strikerId) return 'on strike';
+    if (live && c.playerId == sheet.nonStrikerId) return 'at the other end';
     if (c.isNotOut) return 'not out';
     return c.dismissal?.text(
           fielder: c.dismissedByName,
@@ -525,6 +535,9 @@ class _MatchDetailState extends State<MatchDetail> {
         .map((id) => sheet.nameOf(id))
         .toList();
     if (names.isEmpty) return const SizedBox.shrink();
+    // No line cap: this is the last thing above the bowling table, and a
+    // 10-name XI on a 320dp phone is four short lines. Clipping names to keep
+    // the block tidy would hide exactly the information the line exists for.
     return _rowInset(
       Text.rich(
         TextSpan(
@@ -543,8 +556,6 @@ class _MatchDetailState extends State<MatchDetail> {
             ),
           ],
         ),
-        maxLines: 3,
-        overflow: TextOverflow.ellipsis,
       ),
       vertical: 8,
     );
