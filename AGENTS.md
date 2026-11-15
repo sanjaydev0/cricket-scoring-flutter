@@ -168,9 +168,13 @@ No `flutter run`, build, APK, or full test suite unless the task is the daily Li
 Iterate on the **Linux desktop** build; cut an APK only once features and UI have settled.
 Linux preview is the lowest-RAM loop; APK builds are 10-20 minutes.
 
-**UI/UX iteration surface: `./tool/flutter-live.sh linux`, always.** Every visual check,
-correction, redesign and polish pass runs in that window — hot reload on every
-`lib/*.dart` save, the debug phone frame at 412×915, and a screenshot the agent can read:
+**UI/UX iteration surface: `./tool/flutter-live.sh linux`, on request only.** Visual
+checks are the user's call: they run the window, screenshot what is wrong, and paste
+it. Then the fix is made in code and verified by analyze + tests — no self-driven
+screenshot → fix → screenshot cycles, which burn time and tokens for one card. Run
+this loop yourself only when the user asks for it explicitly. When you do, it is hot
+reload on every `lib/*.dart` save, the debug phone frame at 412×915, and a screenshot
+you can read:
 
 ```bash
 ./tool/flutter-live.sh linux &                                  # hot reload on save
