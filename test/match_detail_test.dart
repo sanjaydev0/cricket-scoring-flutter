@@ -143,6 +143,84 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('lists only the batters who batted, and names the rest once', (
+      tester,
+    ) async {
+      final s = fixture(overs: 2);
+      final blue = s.squadForTeam('BLUE');
+      s.setOpeners(blue[0].id, blue[1].id);
+      s.setBowler(s.squadForTeam('RED')[0].id);
+      s.score(action: 'RUNS', runs: 4);
+
+      await phone(tester, ScorecardScreen(store: s, inningsNo: 1));
+
+      // A1 and A2 are at the crease, so they get rows. A5 never batted, so it
+      // is not a row: it appears exactly once, inside the yet-to-bat line.
+      expect(find.text('A5'), findsNothing);
+      expect(find.textContaining('Yet to bat:'), findsOneWidget);
+      expect(find.textContaining('A5'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('states the total once, under the extras', (tester) async {
+      final s = fixture(overs: 2);
+      final blue = s.squadForTeam('BLUE');
+      s.setOpeners(blue[0].id, blue[1].id);
+      s.setBowler(s.squadForTeam('RED')[0].id);
+      s.score(action: 'RUNS', runs: 4);
+
+      await phone(tester, ScorecardScreen(store: s, inningsNo: 1));
+
+      expect(find.text('Extras'), findsOneWidget);
+      expect(find.text('Total'), findsOneWidget);
+      expect(find.textContaining('CRR'), findsWidgets);
+    });
+
+    testWidgets('heads both tables with the column labels', (tester) async {
+      final s = fixture(overs: 2);
+      final blue = s.squadForTeam('BLUE');
+      s.setOpeners(blue[0].id, blue[1].id);
+      s.setBowler(s.squadForTeam('RED')[0].id);
+      s.score(action: 'RUNS', runs: 4);
+
+      await phone(tester, ScorecardScreen(store: s, inningsNo: 1));
+
+      for (final h in ['R', 'B', '4s', '6s', 'SR', 'O', 'M', 'W', 'ECON']) {
+        expect(find.text(h), findsWidgets, reason: 'missing column header $h');
+      }
+      // The bowling table used to start cold: figures with no header at all.
+      expect(find.text('BATTER'), findsOneWidget);
+      expect(find.text('BOWLER'), findsOneWidget);
+    });
+
+    testWidgets('an untracked innings still renders both bands', (
+      tester,
+    ) async {
+      final s = MatchStore();
+      s.hapticsOn = false;
+      s.createClub(name: 'Gully Kings');
+      s.draft = MatchConfig(
+        teamA: 'BLUE',
+        teamB: 'RED',
+        totalOvers: 2,
+        playersPerSide: 5,
+        trackPlayers: false,
+      );
+      s.startMatch(s.draft);
+      s.score(action: 'RUNS', runs: 2);
+
+      await phone(tester, ScorecardScreen(store: s, inningsNo: 1));
+
+      expect(find.text('BLUE'), findsOneWidget);
+      expect(find.text('RED'), findsOneWidget);
+      expect(find.textContaining('yet to bat'), findsOneWidget);
+      expect(
+        find.textContaining('No player card saved for this innings'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('the summary tab lists the top performers of each innings', (
       tester,
     ) async {

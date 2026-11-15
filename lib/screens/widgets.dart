@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'dart:math' show sin;
 
 import '../domain/players.dart';
+import '../math.dart';
 import '../models.dart';
 import '../store.dart';
 import '../theme.dart';
@@ -1384,6 +1385,142 @@ class TeamPill extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The innings band — the scorecard's header and its innings switcher.
+///
+/// Two of these stack at the top of the card, one per innings. The selected
+/// side is a SOLID slab in the team's colour; the other is an outline. That
+/// makes the band do two jobs at once: it states the score (once — the card
+/// used to print both scores in a header and again in a pill row 20dp lower)
+/// and it switches which innings the tables show.
+///
+/// An innings that has not started is a [lockedFill] slab reading "yet to
+/// bat", and it is not tappable: a card can never switch to a null innings.
+class InningsBand extends StatelessWidget {
+  final String team;
+  final int colorValue;
+  final int? runs;
+  final int? wickets;
+  final int? balls;
+  final bool selected;
+  final bool enabled;
+  final VoidCallback? onTap;
+
+  const InningsBand({
+    super.key,
+    required this.team,
+    required this.colorValue,
+    required this.runs,
+    required this.wickets,
+    required this.balls,
+    required this.selected,
+    this.enabled = true,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final t = context.tokens;
+    final sp = context.spacing;
+    final teamColor = Color(colorValue);
+    final played = runs != null;
+    // Locked is a solid fill, never an opacity: a 45%-alpha slab is a smudge
+    // in daylight, and the figure inside it still has to be readable.
+    final locked = played && !enabled;
+    final ink = selected ? Colors.white : (locked ? t.lockedInk : cs.onSurface);
+    final softInk = selected
+        ? Colors.white70
+        : (locked ? t.lockedInk : t.mutedInk);
+    final overs = played && balls != null
+        ? '(${CricketMath.ballsToOvers(balls!)})'
+        : null;
+
+    return Semantics(
+      button: enabled,
+      selected: selected,
+      label: played
+          ? '$team, $runs for $wickets'
+                '${overs == null ? '' : ', $overs overs'}'
+          : '$team, yet to bat',
+      child: ExcludeSemantics(
+        child: InkWell(
+          onTap: enabled ? onTap : null,
+          borderRadius: BorderRadius.circular(sp.radiusMd),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: selected
+                  ? teamColor
+                  : (locked ? t.lockedFill : Colors.transparent),
+              border: Border.all(
+                color: selected ? teamColor : t.surfaceOutline,
+                width: 1.5,
+              ),
+              borderRadius: BorderRadius.circular(sp.radiusMd),
+            ),
+            child: Row(
+              children: [
+                TeamDot(selected ? 0xFFFFFFFF : colorValue, size: 10),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    team,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 14,
+                      color: ink,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                if (!played)
+                  Text(
+                    'yet to bat',
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                      color: softInk,
+                    ),
+                  )
+                else ...[
+                  Text(
+                    '$runs/$wickets',
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 18,
+                      height: 1,
+                      color: ink,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  if (overs != null) ...[
+                    const SizedBox(width: 6),
+                    Text(
+                      overs,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 11,
+                        color: softInk,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ],
+              ],
+            ),
           ),
         ),
       ),

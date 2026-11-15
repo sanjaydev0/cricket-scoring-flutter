@@ -293,7 +293,7 @@ void main() {
     final s = fixture();
     s.score(action: 'FOUR');
     await phone(tester, ScorecardScreen(store: s, inningsNo: 1));
-    expect(find.text('BOWLING'), findsWidgets);
+    expect(find.text('BOWLER'), findsOneWidget);
     expect(find.text('BATTER'), findsOneWidget);
     expect(find.text('SCORECARD'), findsWidgets);
     expect(find.text('SUMMARY'), findsOneWidget);
@@ -311,6 +311,23 @@ void main() {
     expect(find.textContaining('Batter 1'), findsWidgets);
     // The second innings has not started: its pill says so and is dimmed.
     expect(find.text('yet to bat'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the scorecard survives a 320dp phone', (tester) async {
+    final s = fixture();
+    s.score(action: 'SIX');
+    tester.view.physicalSize = const Size(960, 1600);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(home: ScorecardScreen(store: s, inningsNo: 1)),
+    );
+    await tester.pumpAndSettle();
+    // Both header bands, both table bands and the five numeric columns have
+    // to fit without a RenderFlex overflow on the smallest phone we target.
+    expect(find.text('BATTER'), findsOneWidget);
+    expect(find.text('ECON'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

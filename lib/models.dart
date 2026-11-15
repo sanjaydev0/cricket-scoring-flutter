@@ -156,6 +156,21 @@ class Over {
   };
 }
 
+/// One wicket's place in the innings: the score it fell at.
+///
+/// Derived from the ball sequence rather than stored, so an archive written
+/// before this existed still gets a fall of wickets with no migration.
+class FallOfWicket {
+  final int runs;
+  final int wickets;
+  final int legalBalls;
+  const FallOfWicket({
+    required this.runs,
+    required this.wickets,
+    required this.legalBalls,
+  });
+}
+
 class Innings {
   String battingTeam;
   String bowlingTeam;
@@ -188,6 +203,33 @@ class Innings {
     this.completed = false,
   }) : overs = overs ?? [Over(overNumber: 1)];
   int get extrasTotal => wides + noBalls + byes + legByes;
+
+  /// The score when each wicket fell, oldest first.
+  ///
+  /// Walked out of [overs] so it works on saves that never recorded it. A
+  /// dismissal that is not a ball — a retired-out — records no entry here;
+  /// the caller compares the length against the players' cards and drops the
+  /// whole block rather than print a fall of wickets that skips a wicket.
+  ///
+  /// A run-out's completed runs count: they are on the same delivery as the
+  /// wicket, and the innings total already includes them.
+  List<FallOfWicket> get fallsOfWicket {
+    final out = <FallOfWicket>[];
+    var runs = 0;
+    var balls = 0;
+    var wickets = 0;
+    for (final over in overs) {
+      for (final ball in over.balls) {
+        runs += ball.totalRuns;
+        if (ball.isLegal) balls++;
+        if (!ball.isWicket) continue;
+        wickets++;
+        out.add(FallOfWicket(runs: runs, wickets: wickets, legalBalls: balls));
+      }
+    }
+    return out;
+  }
+
   List<Ball> get currentOverBalls {
     if (overs.isEmpty) return const [];
     return overs.last.balls;

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../store.dart';
-import '../theme.dart';
 import 'match_detail.dart';
 import 'widgets.dart';
 
@@ -27,24 +26,14 @@ class ScorecardScreen extends StatelessWidget {
         child: ResponsiveCenter(
           maxWidth: 640,
           child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              context.spacing.md,
-              8,
-              context.spacing.md,
-              context.spacing.lg,
-            ),
-            // The tables sit in a card so they are a page, not loose figures
-            // floating on the scaffold.
-            child: RectCard(
-              padding: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: MatchDetail(
-                  store: store,
-                  initialInnings: inningsNo,
-                  showBallsLink: true,
-                ),
-              ),
+            padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
+            // Flat: the card is the page here. It used to sit in a RectCard
+            // inside its own 12dp padding, which is a card inside a card and
+            // an extra 24dp of dead width on a 412dp phone.
+            child: MatchDetail(
+              store: store,
+              initialInnings: inningsNo,
+              showBallsLink: true,
             ),
           ),
         ),

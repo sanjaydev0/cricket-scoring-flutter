@@ -68,8 +68,6 @@ class _MatchDetailState extends State<MatchDetail> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _header(match),
-            const SizedBox(height: 6),
             UnderlineTabs(
               labels: const ['SCORECARD', 'SUMMARY'],
               selected: _tab,
@@ -82,161 +80,6 @@ class _MatchDetailState extends State<MatchDetail> {
           ],
         );
       },
-    );
-  }
-
-  // --- header ---------------------------------------------------------------
-
-  Widget _header(Match m) {
-    final inn1 = m.innings1;
-    final inn2 = m.innings2;
-    final first = inn1;
-    final second = inn2;
-    final secondTeam =
-        second?.battingTeam ??
-        (inn1.battingTeam == m.config.teamA ? m.config.teamB : m.config.teamA);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded(
-              child: _teamScore(
-                first.battingTeam,
-                first.runs,
-                first.wickets,
-                first.legalDeliveries,
-                alignEnd: false,
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              // A versus separator, not an event: amber is reserved for a
-              // cricket ball event, so this is structural ink.
-              child: Icon(Icons.bolt, size: 20, color: context.tokens.mutedInk),
-            ),
-            Expanded(
-              child: second == null
-                  ? _teamScore(secondTeam, null, null, null, alignEnd: true)
-                  : _teamScore(
-                      second.battingTeam,
-                      second.runs,
-                      second.wickets,
-                      second.legalDeliveries,
-                      alignEnd: true,
-                    ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Center(
-          child: Text(
-            _resultLine(m),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontWeight: FontWeight.w900,
-              fontSize: 13,
-              color: _resultInk(m),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _teamScore(
-    String team,
-    int? runs,
-    int? wickets,
-    int? balls, {
-    required bool alignEnd,
-  }) {
-    final dot = _teamColor(team);
-    final score = runs == null ? '—' : '$runs/$wickets';
-    final overs = balls == null ? null : '(${CricketMath.ballsToOvers(balls)})';
-    return Column(
-      crossAxisAlignment: alignEnd
-          ? CrossAxisAlignment.end
-          : CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: alignEnd
-              ? MainAxisAlignment.end
-              : MainAxisAlignment.start,
-          children: [
-            if (!alignEnd) ...[
-              TeamDot(dot, size: 10),
-              const SizedBox(width: 6),
-            ],
-            Text(
-              team,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
-            ),
-            if (alignEnd) ...[const SizedBox(width: 6), TeamDot(dot, size: 10)],
-          ],
-        ),
-        const SizedBox(height: 2),
-        Row(
-          mainAxisAlignment: alignEnd
-              ? MainAxisAlignment.end
-              : MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            // A long score pair plus its overs must never overflow the half
-            // width a two-team header gives it: the figure scales down, the
-            // overs give way first.
-            if (alignEnd && overs != null) ...[
-              Flexible(
-                child: Text(
-                  overs,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: context.tokens.mutedInk,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 6),
-            ],
-            Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: alignEnd
-                    ? Alignment.centerRight
-                    : Alignment.centerLeft,
-                child: Text(
-                  score,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 26,
-                    height: 1,
-                    fontFeatures: [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ),
-            ),
-            if (!alignEnd && overs != null) ...[
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  overs,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: context.tokens.mutedInk,
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ],
     );
   }
 
@@ -289,27 +132,47 @@ class _MatchDetailState extends State<MatchDetail> {
     final inn = _innings == 1 ? m.innings1 : m.innings2;
     if (inn == null) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
+      padding: const EdgeInsets.only(top: 6, bottom: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _pills(m, inn),
+          _band(1, m),
+          const SizedBox(height: 8),
+          _band(2, m),
+          const SizedBox(height: 10),
+          // The answer to the two scores above it. Ink follows meaning: a
+          // decided result is the strongest sentence on the card, a live chase
+          // is advisory, and "batting first" is only context.
+          Center(
+            child: Text(
+              _resultLine(m),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontWeight: FontWeight.w900,
+                fontSize: 13,
+                color: _resultInk(m),
+              ),
+            ),
+          ),
           const SizedBox(height: 10),
           if (sheet != null && _innings == m.currentInnings && !m.completed)
             _nowLine(sheet),
           if (sheet == null)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
               child: Text(
                 'No player card saved for this innings (scored without tracking).',
-                style: TextStyle(fontSize: 12),
+                style: TextStyle(fontSize: 12, color: context.tokens.mutedInk),
               ),
             )
           else ...[
             _battingTable(store, sheet),
             _extrasRow(inn),
-            const SizedBox(height: 14),
+            _totalRow(inn),
+            _yetToBat(store, sheet),
+            const SizedBox(height: 16),
             _bowlingTable(store, sheet),
+            _fallOfWickets(inn, sheet),
           ],
           if (widget.showBallsLink && _hasBalls(inn))
             Padding(
@@ -330,48 +193,27 @@ class _MatchDetailState extends State<MatchDetail> {
 
   bool _hasBalls(Innings inn) => inn.overs.any((o) => o.balls.isNotEmpty);
 
-  /// The two innings switcher. Selected = solid team colour, other = outline.
-  Widget _pills(Match m, Innings inn) {
-    final hasTwo = m.innings2 != null;
-    final inn1 = m.innings1;
-    final inn2 = m.innings2;
-    return Row(
-      children: [
-        Expanded(
-          child: TeamPill(
-            label: inn1.battingTeam,
-            figure:
-                '${inn1.runs}/${inn1.wickets} '
-                '(${CricketMath.ballsToOvers(inn1.legalDeliveries)})',
-            selected: _innings == 1,
-            colorValue: _teamColor(inn1.battingTeam),
-            onTap: () => setState(() => _innings = 1),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: TeamPill(
-            label:
-                inn2?.battingTeam ??
-                (inn1.battingTeam == m.config.teamA
-                    ? m.config.teamB
-                    : m.config.teamA),
-            figure: inn2 == null
-                ? 'yet to bat'
-                : '${inn2.runs}/${inn2.wickets} '
-                      '(${CricketMath.ballsToOvers(inn2.legalDeliveries)})',
-            selected: _innings == 2,
-            colorValue: _teamColor(
-              inn2?.battingTeam ??
-                  (inn1.battingTeam == m.config.teamA
-                      ? m.config.teamB
-                      : m.config.teamA),
-            ),
-            enabled: hasTwo,
-            onTap: () => setState(() => _innings = 2),
-          ),
-        ),
-      ],
+  /// One innings band: the card's header and its switcher.
+  ///
+  /// The score is stated here and nowhere else, which is why the old two-team
+  /// header and the pill row under it are gone — they said the same figures
+  /// twice in 20dp.
+  Widget _band(int inningsNo, Match m) {
+    final inn = inningsNo == 1 ? m.innings1 : m.innings2;
+    final team =
+        inn?.battingTeam ??
+        (m.innings1.battingTeam == m.config.teamA
+            ? m.config.teamB
+            : m.config.teamA);
+    return InningsBand(
+      team: team,
+      colorValue: _teamColor(team),
+      runs: inn?.runs,
+      wickets: inn?.wickets,
+      balls: inn?.legalDeliveries,
+      selected: _innings == inningsNo,
+      enabled: inn != null,
+      onTap: inn == null ? null : () => setState(() => _innings = inningsNo),
     );
   }
 
@@ -407,16 +249,23 @@ class _MatchDetailState extends State<MatchDetail> {
 
   // --- tables ---------------------------------------------------------------
 
+  /// One width set for both tables, so a figure lines up with the figure above
+  /// it. Batting is `R B 4s 6s SR`, bowling is `O M R W ECON` — same five
+  /// slots, same widths, which is what `DESIGN.md` means by "the same width
+  /// across tables". The old pair (30/30/26/26/46 vs 32/28/32/28/46) did not.
+  static const List<double> _widths = [34, 34, 34, 34, 50];
+
   Widget _numHead(String v, double w) => SizedBox(
     width: w,
     child: Text(
       v,
       textAlign: TextAlign.right,
+      maxLines: 1,
       style: TextStyle(
         fontWeight: FontWeight.w800,
-        fontSize: 10,
-        letterSpacing: 0.6,
-        color: context.tokens.mutedInk,
+        fontSize: 11,
+        letterSpacing: 1.2,
+        color: context.tokens.onPrimaryFill,
       ),
     ),
   );
@@ -439,105 +288,94 @@ class _MatchDetailState extends State<MatchDetail> {
 
   Widget _hairline() => Container(height: 1, color: context.tokens.borderRow);
 
+  /// The one header band per table: a solid `primaryFill` slab whose numeric
+  /// labels sit exactly over their columns.
+  Widget _tableHead(String title, List<String> labels) => Container(
+    color: context.tokens.primaryFill,
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            title.toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 11,
+              letterSpacing: 1.2,
+              color: context.tokens.onPrimaryFill,
+            ),
+          ),
+        ),
+        for (var i = 0; i < labels.length; i++) _numHead(labels[i], _widths[i]),
+      ],
+    ),
+  );
+
+  Widget _rowInset(Widget child, {double vertical = 7}) => Padding(
+    padding: EdgeInsets.symmetric(horizontal: 14, vertical: vertical),
+    child: child,
+  );
+
   Widget _battingTable(MatchStore store, InningsSheet sheet) {
-    final m = store.match!;
-    final squad = sheet.battingTeam == m.config.teamA
-        ? m.config.squadA
-        : m.config.squadB;
-    final played = sheet.battingCards;
-    final playedIds = played.map((c) => c.playerId).toSet();
-    final unplayed = squad
-        .where((id) => !playedIds.contains(id))
-        .map((id) => BattingCard(playerId: id, name: sheet.nameOf(id)))
-        .toList();
-    final bat = [...played, ...unplayed];
-    if (bat.isEmpty && squad.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 12),
-        child: Text('Nobody batted.', style: TextStyle(fontSize: 12)),
+    // Only the batters who actually walked out. A squad member who never
+    // batted used to take a full dimmed row here — eight of them on a side
+    // that had lost three wickets — and they are one line below the total now.
+    final bat = sheet.battingCards;
+    if (bat.isEmpty) {
+      return _rowInset(
+        Text(
+          'No batter has faced a ball yet.',
+          style: TextStyle(fontSize: 12, color: context.tokens.mutedInk),
+        ),
       );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                'BATTER',
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 10,
-                  letterSpacing: 1.2,
-                  color: context.tokens.mutedInk,
-                ),
-              ),
-            ),
-            _numHead('R', 30),
-            _numHead('B', 30),
-            _numHead('4s', 26),
-            _numHead('6s', 26),
-            _numHead('SR', 46),
-          ],
-        ),
-        const SizedBox(height: 4),
-        _hairline(),
+        _tableHead('Batter', const ['R', 'B', '4s', '6s', 'SR']),
         for (final c in bat) ...[
-          // A squad member who never batted is dimmed by INK, never by an
-          // opacity on the row: 55% black is a smudge at 10,000 lux.
-          Builder(
-            builder: (context) {
-              final unplayed = c.position == 0;
-              final ink = unplayed ? context.tokens.mutedInk : null;
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 7),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            c.playerId == sheet.strikerId
-                                ? '${c.name} *'
-                                : c.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 14,
-                              color: ink,
-                            ),
-                          ),
-                          Text(
-                            _dismissalLine(sheet, c),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: context.tokens.mutedInk,
-                            ),
-                          ),
-                        ],
+          _rowInset(
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        c.playerId == sheet.strikerId ? '${c.name} *' : c.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                        ),
                       ),
-                    ),
-                    _num('${c.runs}', 30, strong: !unplayed, muted: unplayed),
-                    _num('${c.balls}', 30, muted: unplayed),
-                    _num('${c.fours}', 26, muted: unplayed),
-                    _num('${c.sixes}', 26, muted: unplayed),
-                    _num(
-                      c.strikeRate == null
-                          ? '—'
-                          : c.strikeRate!.toStringAsFixed(1),
-                      46,
-                      muted: unplayed,
-                    ),
-                  ],
+                      Text(
+                        _dismissalLine(sheet, c),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: context.tokens.mutedInk,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              );
-            },
+                _num('${c.runs}', _widths[0], strong: true),
+                _num('${c.balls}', _widths[1]),
+                _num('${c.fours}', _widths[2]),
+                _num('${c.sixes}', _widths[3]),
+                _num(
+                  c.strikeRate == null ? '—' : c.strikeRate!.toStringAsFixed(1),
+                  _widths[4],
+                ),
+              ],
+            ),
           ),
           _hairline(),
         ],
@@ -564,124 +402,208 @@ class _MatchDetailState extends State<MatchDetail> {
       if (inn.wides > 0) '${inn.wides}w',
       if (inn.noBalls > 0) '${inn.noBalls}nb',
     ];
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
+    return _rowInset(
+      Row(
         children: [
           const Text(
-            'Extras:',
+            'Extras',
             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
           ),
-          const Spacer(),
-          Text(
-            '${inn.extrasTotal}${bits.isEmpty ? '' : '   ${bits.join(', ')}'}',
-            style: TextStyle(
-              fontWeight: FontWeight.w800,
-              fontSize: 13,
-              color: context.tokens.mutedInk,
-              fontFeatures: const [FontFeature.tabularFigures()],
+          const SizedBox(width: 12),
+          // One flexible right-hand run instead of a Spacer plus three fixed
+          // children: the breakdown ellipsizes on a 320dp phone rather than
+          // pushing the figure off the row.
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '${inn.extrasTotal}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13,
+                    ),
+                  ),
+                  if (bits.isNotEmpty)
+                    TextSpan(
+                      text: '   (${bits.join(', ')})',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: context.tokens.mutedInk,
+                      ),
+                    ),
+                ],
+              ),
+              textAlign: TextAlign.right,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
             ),
           ),
         ],
       ),
+      vertical: 8,
+    );
+  }
+
+  /// The innings total, where the eye goes looking for it: under the extras,
+  /// heavier than every row above it.
+  Widget _totalRow(Innings inn) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _hairline(),
+        _rowInset(
+          Row(
+            children: [
+              const Text(
+                'Total',
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '${inn.runs}/${inn.wickets}',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 15,
+                        ),
+                      ),
+                      TextSpan(
+                        text:
+                            '   (${CricketMath.ballsToOvers(inn.legalDeliveries)})',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: context.tokens.mutedInk,
+                        ),
+                      ),
+                      TextSpan(
+                        text:
+                            '   ·   CRR ${CricketMath.calcCRR(inn.runs, inn.legalDeliveries)}',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: context.tokens.mutedInk,
+                        ),
+                      ),
+                    ],
+                  ),
+                  textAlign: TextAlign.right,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          vertical: 9,
+        ),
+        _hairline(),
+      ],
+    );
+  }
+
+  /// Everyone in the XI who has not batted, named once. Full-squad listing
+  /// lives here instead of in eight dimmed rows.
+  Widget _yetToBat(MatchStore store, InningsSheet sheet) {
+    final m = store.match!;
+    final squad = sheet.battingTeam == m.config.teamA
+        ? m.config.squadA
+        : m.config.squadB;
+    final played = sheet.battingCards.map((c) => c.playerId).toSet();
+    final names = squad
+        .where((id) => !played.contains(id))
+        .map((id) => sheet.nameOf(id))
+        .toList();
+    if (names.isEmpty) return const SizedBox.shrink();
+    return _rowInset(
+      Text.rich(
+        TextSpan(
+          children: [
+            const TextSpan(
+              text: 'Yet to bat: ',
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+            ),
+            TextSpan(
+              text: names.join(', '),
+              style: TextStyle(
+                fontWeight: FontWeight.w500,
+                fontSize: 12,
+                color: context.tokens.mutedInk,
+              ),
+            ),
+          ],
+        ),
+        maxLines: 3,
+        overflow: TextOverflow.ellipsis,
+      ),
+      vertical: 8,
     );
   }
 
   Widget _bowlingTable(MatchStore store, InningsSheet sheet) {
-    final m = store.match!;
-    final squad = sheet.battingTeam == m.config.teamA
-        ? m.config.squadB
-        : m.config.squadA;
-    final played = sheet.bowlingCards;
-    final playedIds = played.map((c) => c.playerId).toSet();
-    final unplayed = squad
-        .where((id) => !playedIds.contains(id))
-        .map((id) => BowlingCard(playerId: id, name: sheet.nameOf(id)))
-        .toList();
-    final bowl = [...played, ...unplayed];
-    if (bowl.isEmpty && squad.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 12),
-        child: Text('Nobody bowled.', style: TextStyle(fontSize: 12)),
+    final bowl = sheet.bowlingCards;
+    if (bowl.isEmpty) {
+      return _rowInset(
+        Text(
+          'No bowling yet.',
+          style: TextStyle(fontSize: 12, color: context.tokens.mutedInk),
+        ),
       );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'BOWLING',
-          style: TextStyle(
-            fontWeight: FontWeight.w800,
-            fontSize: 10,
-            letterSpacing: 1.2,
-            color: context.tokens.mutedInk,
-          ),
-        ),
-        const SizedBox(height: 6),
-        _hairline(),
+        _tableHead('Bowler', const ['O', 'M', 'R', 'W', 'ECON']),
         for (final c in bowl) ...[
-          Builder(
-            builder: (context) {
-              final unplayed = c.balls == 0 && c.wickets == 0;
-              final ink = unplayed ? context.tokens.mutedInk : null;
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 7),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            c.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 14,
-                              color: ink,
-                            ),
-                          ),
-                          if (c.penaltyRuns > 0)
-                            Text(
-                              'incl ${c.penaltyRuns} penalty',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: context.tokens.mutedInk,
-                              ),
-                            ),
-                          if (unplayed)
-                            Text(
-                              'did not bowl',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: context.tokens.mutedInk,
-                              ),
-                            ),
-                        ],
+          _rowInset(
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        c.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                        ),
                       ),
-                    ),
-                    _num(c.oversDisplay, 32, muted: unplayed),
-                    _num('${c.maidens}', 28, muted: unplayed),
-                    _num('${c.runsConceded}', 32, muted: unplayed),
-                    _num(
-                      '${c.wickets}',
-                      28,
-                      strong: !unplayed,
-                      muted: unplayed,
-                    ),
-                    _num(
-                      c.economy == null ? '—' : c.economy!.toStringAsFixed(2),
-                      46,
-                      muted: unplayed,
-                    ),
-                  ],
+                      if (c.penaltyRuns > 0)
+                        Text(
+                          'incl ${c.penaltyRuns} penalty',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: context.tokens.mutedInk,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              );
-            },
+                _num(c.oversDisplay, _widths[0]),
+                _num('${c.maidens}', _widths[1]),
+                _num('${c.runsConceded}', _widths[2]),
+                _num('${c.wickets}', _widths[3], strong: true),
+                _num(
+                  c.economy == null ? '—' : c.economy!.toStringAsFixed(2),
+                  _widths[4],
+                ),
+              ],
+            ),
           ),
           _hairline(),
         ],
@@ -689,11 +611,60 @@ class _MatchDetailState extends State<MatchDetail> {
     );
   }
 
+  /// The fall of wickets as one wrapped line, `11-1 · 37-2 · …`.
+  ///
+  /// Derived from the balls, so an archive written before this existed still
+  /// gets it. A dismissal that is not a ball — a retired-out that fell a team
+  /// wicket — leaves the ball count short of the card count, and then the
+  /// block is dropped: a fall of wickets that skips a wicket is worse than no
+  /// fall of wickets.
+  Widget _fallOfWickets(Innings inn, InningsSheet sheet) {
+    final fow = inn.fallsOfWicket;
+    if (fow.isEmpty || fow.length != sheet.fallOfWickets.length) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Text(
+              'FALL OF WICKETS',
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 10,
+                letterSpacing: 1.4,
+                color: context.tokens.mutedInk,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          _rowInset(
+            Text(
+              fow.map((f) => '${f.runs}-${f.wickets}').join('   ·   '),
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+                color: context.tokens.mutedInk,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            vertical: 0,
+          ),
+        ],
+      ),
+    );
+  }
+
   // --- summary tab ----------------------------------------------------------
 
   Widget _summaryTab(MatchStore store) {
+    // No horizontal inset here: the host pads the page, and the tables above
+    // sit on the same line, so the two tabs start at the same edge.
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
+      padding: const EdgeInsets.fromLTRB(0, 4, 0, 24),
       child: TopPerformersView(store: store),
     );
   }

@@ -176,16 +176,15 @@ class BreakScreen extends StatelessWidget {
                           SizedBox(
                             height: context.spacing.sm + context.spacing.xs,
                           ),
-                          RectCard(
-                            padding: EdgeInsets.zero,
-                            child: Padding(
-                              padding: const EdgeInsets.all(12),
-                              child: MatchDetail(
-                                store: store,
-                                initialInnings: 1,
-                                showBallsLink: true,
-                              ),
-                            ),
+                          // The scorecard is flat on every host. A card
+                          // inside a card was 24dp of dead width and a second
+                          // frame around tables that already have their own.
+                          Container(height: 1, color: context.tokens.borderRow),
+                          const SizedBox(height: 8),
+                          MatchDetail(
+                            store: store,
+                            initialInnings: 1,
+                            showBallsLink: true,
                           ),
                         ],
                       ],
@@ -312,16 +311,12 @@ class ResultScreen extends StatelessWidget {
                   ),
                   if (store.tracking) ...[
                     SizedBox(height: context.spacing.sm + context.spacing.xs),
-                    RectCard(
-                      padding: EdgeInsets.zero,
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: MatchDetail(
-                          store: store,
-                          initialInnings: inn2 == null ? 1 : 2,
-                          showBallsLink: true,
-                        ),
-                      ),
+                    Container(height: 1, color: context.tokens.borderRow),
+                    const SizedBox(height: 8),
+                    MatchDetail(
+                      store: store,
+                      initialInnings: inn2 == null ? 1 : 2,
+                      showBallsLink: true,
                     ),
                     SizedBox(height: context.spacing.sm + context.spacing.xs),
                     AwardsView(store: store),
