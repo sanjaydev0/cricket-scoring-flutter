@@ -180,6 +180,32 @@
       <p>One widget, one semantic sentence for assistive tech, fixed 246dp six-ball strip.</p>
       <button class="copybtn" data-id="screen.scoreboard">COPY ID</button>
     </div>
+    <div class="card" data-tags="scorecard innings band switcher total extras fall of wickets yet to bat live archive break result">
+      <h3>Match scorecard</h3><div class="id">screen.scorecard</div><div class="ref">lib/screens/match_detail.dart · hosts: <code>scorecard.dart</code>, <code>break_result.dart</code> ×2, <code>history.dart</code></div>
+      <div class="mock">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--blue);color:#fff;border-radius:12px;padding:8px 12px"><span style="font-size:12px;font-weight:900">● BLUE</span><span><b style="font-size:15px">74/6</b> <span style="font-size:10px;font-weight:600">(7.2)</span></span></div>
+        <div style="height:8px"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border:1.5px solid #0f172a;border-radius:12px;padding:8px 12px"><span style="font-size:12px;font-weight:900">● RED</span><span style="font-size:10px;font-weight:700;color:var(--muted)">yet to bat</span></div>
+        <div style="height:10px"></div>
+        <div style="text-align:center;font-size:11px;font-weight:900">NEED 12 OFF 8 · RRR 9.0</div>
+        <div style="height:10px"></div>
+        <div class="m-card">
+          <div class="m-band"><span>Batter</span><span>R&nbsp;&nbsp;B&nbsp;&nbsp;4s&nbsp;&nbsp;6s&nbsp;&nbsp;SR</span></div>
+          <div class="m-srow"><span>Rohit<small>c Ravi b Amit</small></span><span>34&nbsp;&nbsp;21&nbsp;&nbsp;4&nbsp;&nbsp;1&nbsp;&nbsp;161.9</span></div>
+          <div class="m-srow"><span>Sanjay *<small>on strike</small></span><span>18&nbsp;&nbsp;12&nbsp;&nbsp;2&nbsp;&nbsp;0&nbsp;&nbsp;150.0</span></div>
+          <div class="m-srow"><span>Extras<small>(8w, 1nb)</small></span><span>9</span></div>
+          <div class="m-srow"><span><b>Total</b></span><span><b>74/6 (7.2)</b> <small style="display:inline">· CRR 10.09</small></span></div>
+          <div class="m-srow"><span style="font-size:11px">Yet to bat: <span style="font-weight:500;color:var(--muted)">Amit, Ravi, Karan</span></span><span></span></div>
+        </div>
+        <div style="height:8px"></div>
+        <div class="m-card"><div class="m-band"><span>Bowler</span><span>O&nbsp;&nbsp;M&nbsp;&nbsp;R&nbsp;&nbsp;W&nbsp;&nbsp;ECON</span></div>
+          <div class="m-srow"><span>Ravi</span><span>2.0&nbsp;&nbsp;0&nbsp;&nbsp;18&nbsp;&nbsp;3&nbsp;&nbsp;9.00</span></div></div>
+        <div class="m-flabel">FALL OF WICKETS</div>
+        <div class="m-sub">11-1 · 37-2 · 38-3 · 58-4 · 61-5 · 74-6</div>
+      </div>
+      <p>The card an umpire opens to answer "what happened", and the same widget on all four hosts. The team band IS the innings switcher, so each score is stated once — solid team colour when selected, 1.5dp <code>surfaceOutline</code> when not, <code>lockedFill</code> + "yet to bat" for an innings that has not started (not tappable). Only participants get a row; the rest of the XI is one <code>Yet to bat:</code> line. Extras carries its breakdown, then a Total row behind a <code>borderRow</code> hairline with CRR. Both tables share one width set (<code>34/34/34/34/50</code>), each under its own <code>primaryFill</code> band. Fall of wickets is derived from the balls and is omitted when the derivation disagrees with the cards. Flat on every host — never a <code>RectCard</code> inside a <code>RectCard</code>.</p>
+      <button class="copybtn" data-id="screen.scorecard">COPY ID</button>
+    </div>
     <div class="card" data-tags="break innings target chase commence countdown">
       <h3>Innings break</h3><div class="id">screen.break</div><div class="ref">lib/screens/break_result.dart · route <code>/break</code></div>
       <div class="mock"><div class="m-appbar"><span>INNINGS BREAK</span><span></span></div><div style="height:6px"></div>
@@ -585,7 +611,7 @@
   <h2>11 · Summary &amp; awards</h2>
   <div class="sub"><code>lib/screens/summary.dart</code> — rendered on break (innings 1) and result (both).</div>
   <div class="grid">
-    <div class="card" data-tags="scorecard batting bowling table dismissal fall wickets"><h3>Scorecard tables</h3><div class="id">summary.scorecard</div><div class="mock"><table class="m-table"><tr><th>BATTER</th><th class="n">R(B)</th><th class="n">4s/6s</th><th class="n">SR</th></tr><tr><td>Rohit<br><small>c b Ravi</small></td><td class="n">34 (21)</td><td class="n">4/1</td><td class="n">161.9</td></tr><tr><td>Ravi</td><td class="n">2/18 (4 ov)</td><td class="n">—</td><td class="n">4.50</td></tr></table></div><p>Batting in order, bowling W-then-R, fall-of-wickets line. Numeric columns align across both tables. A squad member who did not bat or bowl is dimmed by INK (<code>mutedInk</code> + the words "did not bat" / "did not bowl"), never by an opacity — 55% black is a smudge at 10,000 lux. Table headers are the micro-label spec and every rule is a solid 1px <code>borderRow</code>.</p><button class="copybtn" data-id="summary.scorecard">COPY ID</button></div>
+    <div class="card" data-tags="scorecard batting bowling table dismissal fall wickets"><h3>Scorecard tables</h3><div class="id">summary.scorecard</div><div class="mock"><table class="m-table"><tr><th>BATTER</th><th class="n">R(B)</th><th class="n">4s/6s</th><th class="n">SR</th></tr><tr><td>Rohit<br><small>c b Ravi</small></td><td class="n">34 (21)</td><td class="n">4/1</td><td class="n">161.9</td></tr><tr><td>Ravi</td><td class="n">2/18 (4 ov)</td><td class="n">—</td><td class="n">4.50</td></tr></table></div><p>Batting in order, bowling W-then-R, fall-of-wickets line. Numeric columns align across both tables. Only the players who batted or bowled are listed — the rest of the XI is one <code>Yet to bat:</code> line, never a dimmed row (dimming by ink is for <code>lockedInk</code> states, not for people who simply did not play). Table headers are the micro-label spec and every rule is a solid 1px <code>borderRow</code>.</p><button class="copybtn" data-id="summary.scorecard">COPY ID</button></div>
     <div class="card" data-tags="awards best batter bowler destructive tightest partnership potm"><h3>Awards + POTM</h3><div class="id">summary.awards</div><div class="mock"><div class="m-card"><div class="m-band"><span>Match awards</span></div><div class="m-srow"><span>Best batter</span><span>Rohit 34 (21)</span></div><div class="m-srow"><span>Best bowler</span><span>Ravi 3-18</span></div><div class="m-srow"><span>PLAYER OF THE MATCH</span><span>Rohit</span></div><div class="m-srow sel"><span>Rohit<small>AWARDED</small></span><span>●</span></div><div class="m-srow"><span>Ravi</span><span>○</span></div></div></div><p>A banded table: aligned label/value lines with tabular figures. Guards: economy needs 2 overs, SR needs 6 balls. POTM candidates are <code>PlayerRow</code>s — a person is a row everywhere in this app — and the suggestion is tappable to override.</p><button class="copybtn" data-id="summary.awards">COPY ID</button></div>
     <div class="card" data-tags="share whatsapp copy text"><h3>Share copy</h3><div class="id">summary.share</div><div class="mock"><div class="m-rectbtn">COPY SCORECARD (WHATSAPP)</div></div><p>Text block to clipboard — pastes into WhatsApp, no screenshot service, no network.</p><button class="copybtn" data-id="summary.share">COPY ID</button></div>
   </div>

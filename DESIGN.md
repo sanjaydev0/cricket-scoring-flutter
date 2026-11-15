@@ -434,13 +434,31 @@ bye cyan > dot carbon > runs by cyan depth.
 - **One header band per table**, `primaryFill` fill with `onPrimaryFill` w800
   11px uppercase labels. Batting and bowling tables in the same sheet use the
   same band, so the sheet reads as one grid.
-- **Numeric columns are right-aligned, tabular, and the same width across
-  tables** (batting `R | B | 4s | 6s`, bowling `O | M | R | W`). A figure that
-  does not align with the figure above it is a bug.
-- Unplayed squad members are listed after played ones, with `did not bat` /
-  `did not bowl` in `ink70` — dimmed by *ink choice*, never by opacity on the
-  whole row.
+- **Numeric columns are right-aligned, tabular, and one width set across both
+  tables** — `34 / 34 / 34 / 34 / 50` for `R B 4s 6s SR` and `O M R W ECON`.
+  A figure that does not align with the figure above it is a bug.
 - Undefined figures render `—`, never `0`.
+
+**The scorecard is a printed card, not a squad list.** On `screen.scorecard`:
+
+- The **team band is the innings switcher and states that innings' score
+  once** — no separate two-team header, no second pill row repeating the same
+  figures. Selected = solid team-colour fill with white ink and a white dot;
+  unselected = transparent with a 1.5dp `surfaceOutline`. An innings that has
+  not started is a `lockedFill` / `lockedInk` slab reading `yet to bat`, and it
+  is not tappable.
+- **Only participants get a row.** A batter appears once `position > 0`; a
+  bowler once `balls > 0 || wickets > 0`. The rest of the XI is one wrapped
+  `Yet to bat: …` line below the total, never a dimmed row — the same rule the
+  SUMMARY tab follows.
+- `Extras` carries its breakdown (`(8w, 1nb)`) inline, then a **Total row**
+  behind a `borderRow` hairline: `74/6 (7.2) · CRR 10.09`.
+- **Fall of wickets** is one wrapped `11-1 · 37-2 · …` line in tabular `ink70`,
+  derived from the ball sequence. When the derivation disagrees with the
+  players' cards — a retired-out falls a team wicket but records no ball — the
+  block is omitted, never guessed.
+- The card renders **flat on every host** (live, innings break, result, archive):
+  bands and hairline-separated blocks, never a `RectCard` inside a `RectCard`.
 
 ## 8. Sheet contracts
 

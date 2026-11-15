@@ -1,6 +1,6 @@
 # CricScore — App Anchor
 
-Version: 2.31.1
+Version: 2.32.0
 
 > **How to read this:** this file is the memory of what CricScore *is*.
 > Read it before touching scoring, persistence, sound, or screens.
@@ -12,8 +12,8 @@ Version: 2.31.1
 CricScore is a 100% offline gully-cricket umpire scorer for Android and
 Linux desktop. It scores one ball at a time, keeps a live scorecard with
 optional per-player figures, archives finished matches on the device, and
-backs them up to `Downloads/CricScore/cricscore-backup.json`. There is no
-account, no server, and no network permission.
+backs them up to `Downloads/CricScore/cricscore-backup.json`. No account, no
+server, no network permission.
 
 ## Scoring invariants
 
@@ -47,9 +47,9 @@ account, no server, and no network permission.
   rule chips (wide/no-ball cycle 0/1/2, `ADV EXTRAS` is a phone setting tagged
   `PHONE`), and the common-player row when double-side is on. **2. SQUADS** is
   the picker — team slabs, pinned search + add, a both-squads ledger, the
-  picked XI pinned while it fits, then the pool by appearances (most innings,
-  then name; a tap never reorders it; a player in the other XI is hidden; at
-  cap the pool is hidden and one line reads `XI FULL · n OF n`). Picked rows
+  picked XI pinned while it fits, then the pool by appearances (a tap never
+  reorders it; a player in the other XI is hidden; at cap the pool is hidden
+  and one line reads `XI FULL · n OF n`). Picked rows
   are a team-colour spine plus a radio, never a plate. `TRACK STATS` in the
   AppBar turns tab 2 on; off, the footer starts the match.
 - `/scoring` → mid-match config sheet (bento): OVERS / PLAYERS tiles, five
@@ -59,8 +59,12 @@ account, no server, and no network permission.
   no drag-dismiss); squad ticks commit immediately.
 - `/scoring`: keypad, undo, extras, over strip, hero scoreboard.
 - `/break` / `/result`: 10-second handoff with NEXT; awards, WhatsApp share,
-  full-width REMATCH primary + HOME / NEW MATCH secondaries, all single-line.
-- `/history`: archives list → `ArchiveDetail` (one innings at a time + SUMMARY).
+  REMATCH + HOME / NEW MATCH.
+- `/history`: archives → `ArchiveDetail` (one innings at a time + SUMMARY).
+- Scorecard (`MatchDetail`, on live, break, result, archive): the team band
+  switches innings and states each score once; only players who batted or
+  bowled get rows, the rest are one `Yet to bat:` line; Extras → Total with
+  CRR; fall of wickets derived from the balls; flat, never a card in a card.
 - `/club`: profiles (local PIN), clubs, roster, career figures.
 - Every screen outside the score surface is built from one chrome kit in
   `lib/screens/widgets.dart`: `RectAppBar`, `RectCard` (plain or inverted),
@@ -94,18 +98,15 @@ account, no server, and no network permission.
   re-add network code without a new design review.
 - **Archives keep sheets.** A tracked match must archive with its sheets.
   Deleting one archive must never strip another's cards.
-- **Design rules live in `DESIGN.md`.** Read it before any UI change. It is
-  written in theme roles (`context.tokens.*`), not hex; the component ID index is
-  `docs/ui-inventory.html`. One system, two faces: a cool blue-grey paper day
-  and a pure-black night, one blue accent for selection and focus only, Inter for
-  chrome, and depth drawn as a 3dp solid edge rather than a shadow.
+- **Design rules live in `DESIGN.md`.** Read it before any UI change: it is
+  written in theme roles (`context.tokens.*`), not hex, and the component ID
+  index is `docs/ui-inventory.html`.
 - **A preset owns the score surface only.** `StylePreset` may set the hero tile,
   the keypad keys and the two style swatches; nothing else reads one, so Game Boy
   cannot turn the roster green.
-- **One chrome kit.** `tool/check-master.sh` fails on a stock `Card`, `ListTile`,
-  `SwitchListTile`, `ExpansionTile`, `FilledButton`, `ElevatedButton`,
-  `OutlinedButton` or `TextButton` in `lib/screens` (`scoreboard.dart` and
-  `scoring.dart` are allowlisted — the hero and keypad are the arcade surface),
+- **One chrome kit.** `tool/check-master.sh` fails on stock Material chrome
+  (`Card`, `ListTile`, `TextButton`, …) in `lib/screens` — `scoreboard.dart` and
+  `scoring.dart` are allowlisted, the hero and keypad are the arcade surface —
   on a `StylePreset` leak, on ink dimmed by alpha, on bare bright green/amber, on
   a role named in `DESIGN.md` but missing from `app_tokens.dart`, and on a
   returning `design-system/` tree.
