@@ -327,14 +327,11 @@ void main() {
     );
   });
 
-  testWidgets('an untracked match is asked the same three questions', (
-    tester,
-  ) async {
+  /// Opens the sheet from a bare scaffold, the way the keypad does.
+  Future<void> openSheet(WidgetTester tester, MatchStore s) async {
     tester.view.physicalSize = const Size(1080, 1920);
     tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.reset);
-
-    final s = _fixture(tracked: false);
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -351,31 +348,70 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
+  }
+
+  testWidgets('an untracked run-out is one tap and nothing else', (
+    tester,
+  ) async {
+    final s = _fixture(tracked: false);
+    await openSheet(tester, s);
 
     expect(tester.takeException(), isNull);
-    expect(find.text('1. RUNS COMPLETED'), findsOneWidget);
-    expect(find.text('2. WHO WAS DISMISSED?'), findsOneWidget);
-    expect(find.text('3. WHICH END WAS HE OUT AT?'), findsOneWidget);
-    // No XI to name, so the rows describe the ends rather than guess names.
-    expect(find.text('Striker — facing the bowler'), findsOneWidget);
-    expect(find.text('Non-striker — the other end'), findsOneWidget);
+    // The three-question form is gone: there is no XI to name and the store
+    // ignores the end, so it asked for answers it discarded.
+    expect(find.text('1. RUNS COMPLETED'), findsNothing);
+    expect(find.text('2. WHO WAS DISMISSED?'), findsNothing);
+    expect(find.text('3. WHICH END WAS HE OUT AT?'), findsNothing);
 
-    await tester.tap(find.text('W+1'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Non-striker — the other end'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text("Bowler's end"));
-    await tester.pumpAndSettle();
-    // Untracked: there is no XI to pick from, so confirming scores straight
-    // away instead of opening the next-batter sheet.
-    await tester.tap(find.text('W+1 · WHO COMES NEXT ›'));
+    for (final badge in ['W+0', 'W+1', 'W+2']) {
+      expect(find.text(badge), findsOneWidget, reason: '$badge is an option');
+    }
+
+    await tester.tap(find.text('W+2'));
     await tester.pumpAndSettle();
 
     final ball = s.innings!.overs.last.balls.last;
-    expect(ball.badge, 'W+1');
-    expect(ball.runs, 1);
-    // The bug this pins: it used to land as bowled.
+    expect(ball.badge, 'W+2');
+    expect(ball.runs, 2);
     expect(DismissalType.tryFromId(ball.wicketType), DismissalType.runOut);
-    expect(s.innings!.runs, 1);
+    expect(s.innings!.runs, 2);
+    expect(s.innings!.wickets, 1);
+    // The sheet closed on the tap; there is no second question.
+    expect(find.text('W+2'), findsNothing);
+  });
+
+  testWidgets('MORE swaps in W+3 to W+5, and LESS swaps back', (tester) async {
+    final s = _fixture(tracked: false);
+    await openSheet(tester, s);
+
+    expect(find.text('W+3'), findsNothing);
+    await tester.tap(find.text('MORE ›'));
+    await tester.pumpAndSettle();
+
+    // A swap, not a longer list: the common badges leave the tree entirely so
+    // the row keeps four pills and the same height.
+    for (final badge in ['W+3', 'W+4', 'W+5']) {
+      expect(find.text(badge), findsOneWidget, reason: '$badge is revealed');
+    }
+    for (final badge in ['W+0', 'W+1', 'W+2']) {
+      expect(find.text(badge), findsNothing, reason: '$badge is swapped out');
+    }
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('LESS ‹'));
+    await tester.pumpAndSettle();
+    expect(find.text('W+0'), findsOneWidget);
+    expect(find.text('W+5'), findsNothing);
+
+    // Five completed runs before a run-out is a collector's item, and the
+    // ball still has to record as the badge says.
+    await tester.tap(find.text('MORE ›'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('W+5'));
+    await tester.pumpAndSettle();
+    final ball = s.innings!.overs.last.balls.last;
+    expect(ball.badge, 'W+5');
+    expect(ball.runs, 5);
+    expect(s.innings!.runs, 5);
   });
 }

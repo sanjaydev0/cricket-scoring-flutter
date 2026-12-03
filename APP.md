@@ -1,6 +1,6 @@
 # CricScore — App Anchor
 
-Version: 2.32.1
+Version: 2.32.2
 
 > **How to read this:** this file is the memory of what CricScore *is*.
 > Read it before touching scoring, persistence, sound, or screens.
@@ -24,8 +24,8 @@ server, no network permission.
   next ball (deferred rollover).
 - Extras never consume a legal ball. Run-outs with runs record as `W+n`.
   Wicket-grid "WICKET" records as Bowled ("b Ravi" on the card); run-out is
-  two sheets — facts, then next batter — scored only after a pick (skipped
-  on last ball / last wicket / chase won).
+  two sheets when tracked, one `W+n` tap when not, scored only after a pick
+  (skipped on last ball / last wicket / chase won).
 - Free hit protects all dismissals except run-out; consumed on the next
   legal delivery. Bowler changes go through `MatchStore.setBowler`
   (no consecutive overs).

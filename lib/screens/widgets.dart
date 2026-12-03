@@ -189,6 +189,69 @@ class RectBtn extends StatelessWidget {
   }
 }
 
+/// A compact one-tap pill: the outline sibling of [RectBtn].
+///
+/// `RectBtn` owns decisions ("CONFIRM", "CANCEL") and is 52dp tall because a
+/// decision deserves a key. A pill owns a single figure — the `W+n` run-out
+/// choices — where four keys in a row would be louder than the answer deserves
+/// and would not fit a 320dp phone. 12dp radius is the app's pill radius
+/// ([TeamPill], [InningsBand]); the edge is 1.5dp `surfaceOutline`, never an
+/// alpha wash.
+class PillBtn extends StatelessWidget {
+  final String label;
+  final VoidCallback? onTap;
+
+  /// Secondary pill (MORE / LESS): steps its ink down to `ink70` so it reads
+  /// as a control beside the answers rather than one of them.
+  final bool quiet;
+
+  const PillBtn({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.quiet = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final sp = context.spacing;
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      label: label,
+      child: ExcludeSemantics(
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(sp.radiusMd),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Colors.transparent,
+              border: Border.all(color: t.surfaceOutline, width: 1.5),
+              borderRadius: BorderRadius.circular(sp.radiusMd),
+            ),
+            child: Text(
+              label,
+              maxLines: 1,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontWeight: FontWeight.w900,
+                fontSize: 13,
+                height: 1,
+                color: quiet ? t.ink70 : t.onSurface,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Small color dot for team differentiation (blue = A, red = B).
 class TeamDot extends StatelessWidget {
   final int colorValue;

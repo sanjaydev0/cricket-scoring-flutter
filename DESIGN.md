@@ -508,10 +508,19 @@ never appears beside the blue `SET BATTERS + BOWLER TO START` card.
 filled badge, partnership strip below, then two equal-width actions
 (`SWAP ENDS`, `CHANGE BOWLER`) and `FULL SCORECARD`.
 
-`sheet.runout` — two sheets, because a run-out has two questions. Sheet 1 asks
-runs completed (`W`, `W+1`, `W+2` — **no `W+3`**), who was dismissed, and which
-end; it records nothing. Sheet 2 names the next batter and commits the ball
-atomically with him. A back gesture from either sheet records nothing.
+`sheet.runout` — the shape depends on tracking, because the questions do.
+
+- **Tracking ON:** two sheets. Sheet 1 asks runs completed (`W`, `W+1`,
+  `W+2` — **no `W+3`**), who was dismissed, and which end; it records nothing.
+  Sheet 2 names the next batter and commits the ball atomically with him.
+- **Tracking OFF:** one sheet, one tap. `W+0`, `W+1`, `W+2` as `PillBtn`s beside
+  `MORE ›`, which swaps the set for `W+3`, `W+4`, `W+5` and a `LESS ‹` back.
+  Tapping a pill records the ball and closes. There is no XI to name and the
+  store discards the end, so asking either question would be asking for an
+  answer that is thrown away. A swap, never a longer list: four pills and the
+  same sheet height in both states.
+
+A back gesture from any of these records nothing.
 
 ## 9. Motion
 

@@ -995,6 +995,14 @@ class _RunOutFormState extends State<RunOutForm> {
 /// screen, so question 3 and the confirm button could sit past the cap with no
 /// way to scroll to them.
 void showRunOutSheet(BuildContext context, MatchStore store) {
+  // Untracked: there is no XI, so "who was out" and "which end" are discarded
+  // by the store anyway — the three-question form asked for answers it then
+  // threw away, three sections deep, to end up with one badge. One tap says
+  // everything that is actually recorded.
+  if (!store.tracking) {
+    _showRunOutPills(context, store);
+    return;
+  }
   showAppSheet(
     context,
     showDragHandle: true,
@@ -1012,6 +1020,88 @@ void showRunOutSheet(BuildContext context, MatchStore store) {
       ),
     ),
   );
+}
+
+/// The untracked run-out: four pills, one tap, nothing else to answer.
+void _showRunOutPills(BuildContext context, MatchStore store) {
+  showAppSheet(
+    context,
+    showDragHandle: true,
+    builder: (sheetCtx) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            RowSectionLabel('RUN OUT', color: context.events.eventWicket.fill),
+            const SizedBox(height: 10),
+            _RunOutPills(
+              onPick: (runs) {
+                Navigator.pop(sheetCtx);
+                final err = store.score(
+                  action: 'WICKET',
+                  runs: runs,
+                  wicketType: DismissalType.runOut.label,
+                  dismissal: DismissalType.runOut.name,
+                );
+                if (err != null && context.mounted) {
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(err)));
+                }
+              },
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// `W+0 … W+2`, then `MORE` swaps in `W+3 … W+5`.
+///
+/// A swap rather than a longer list: the row keeps four pills and the same
+/// height either way, so the sheet never jumps under the thumb that is about
+/// to tap. Three completed runs before a run-out is rare and five is a
+/// collector's item, which is why they live behind the second state.
+class _RunOutPills extends StatefulWidget {
+  const _RunOutPills({required this.onPick});
+
+  final void Function(int runs) onPick;
+
+  @override
+  State<_RunOutPills> createState() => _RunOutPillsState();
+}
+
+class _RunOutPillsState extends State<_RunOutPills> {
+  var more = false;
+
+  static const _common = [0, 1, 2];
+  static const _rare = [3, 4, 5];
+
+  @override
+  Widget build(BuildContext context) {
+    final runs = more ? _rare : _common;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final n in runs)
+          SizedBox(
+            width: 72,
+            child: PillBtn(label: 'W+$n', onTap: () => widget.onPick(n)),
+          ),
+        SizedBox(
+          width: 72,
+          child: PillBtn(
+            label: more ? 'LESS ‹' : 'MORE ›',
+            quiet: true,
+            onTap: () => setState(() => more = !more),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// Second sheet after run-out facts: pick who comes next. Scores the one

@@ -458,7 +458,7 @@
     <div class="card" data-tags="runout runs completed next batter two sheet w w1 w2">
       <h3>Run-out, sheet 1 (runs)</h3><div class="id">sheet.runout.runs</div><div class="ref">lib/screens/player_sheets.dart</div>
       <div class="mock"><div class="m-sheet"><b style="font-size:12px">RUN OUT</b><div style="margin-top:6px"><div class="m-row">W <span>no run completed</span></div><div class="m-row">W+1 <span>1 run</span></div><div class="m-row">W+2 <span>2 runs</span></div></div><div style="height:6px"></div><div class="m-rectbtn">W · WHO COMES NEXT ›</div></div></div>
-      <p>Three options only — <b>no W+3</b>. Asks runs, who was out, which end. Records nothing.</p>
+      <p>Tracked matches only. Three options — <b>no W+3</b>. Asks runs, who was out, which end. Records nothing.</p>
       <button class="copybtn" data-id="sheet.runout.runs">COPY ID</button>
     </div>
     <div class="card" data-tags="runout next batter incoming commit">
@@ -466,6 +466,12 @@
       <div class="mock"><div class="m-sheet"><b style="font-size:12px">W+2 · A2 OUT — BOWLER'S END</b><div style="margin-top:6px"><div class="m-row">A3 <span>waiting</span></div><div class="m-row">A4 <span>waiting</span></div></div></div></div>
       <p>Tapping a name commits the ball and the incoming batter atomically. Backing out of either sheet records nothing.</p>
       <button class="copybtn" data-id="sheet.runout.next">COPY ID</button>
+    </div>
+    <div class="card" data-tags="runout untracked pill more less w3 w4 w5 one tap">
+      <h3>Run-out, untracked (one tap)</h3><div class="id">sheet.runout.pills</div><div class="ref">lib/screens/player_sheets.dart · <code>PillBtn</code> in <code>widgets.dart</code></div>
+      <div class="mock"><div class="m-sheet"><b style="font-size:12px">RUN OUT</b><div style="display:flex;gap:8px;margin-top:8px"><div class="m-rectbtn sec" style="flex:1;padding:8px">W+0</div><div class="m-rectbtn sec" style="flex:1;padding:8px">W+1</div><div class="m-rectbtn sec" style="flex:1;padding:8px">W+2</div><div class="m-rectbtn sec" style="flex:1;padding:8px;opacity:.6">MORE ›</div></div></div></div>
+      <p>Tracking OFF: one sheet, one tap, and the ball is recorded. <code>MORE ›</code> <b>swaps</b> the set for <code>W+3</code> / <code>W+4</code> / <code>W+5</code> plus a <code>LESS ‹</code> back — four 44dp <code>PillBtn</code>s in a <code>Wrap</code>, same height in both states, never a longer list. With no XI to name and the end discarded by the store, the three-question form was asking for answers it threw away.</p>
+      <button class="copybtn" data-id="sheet.runout.pills">COPY ID</button>
     </div>
     <div class="card" data-tags="dismissal tracked one tap next batter fielder catcher crossed">
       <h3>Dismissal sheet (tracked, one-tap)</h3><div class="id">sheet.dismissal</div><div class="ref">lib/screens/player_sheets.dart</div>
