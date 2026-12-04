@@ -352,6 +352,17 @@ class _BatterOptionsState extends State<_BatterOptions> {
                 style: const TextStyle(fontSize: 12),
               ),
               RowSectionLabel('WHAT HAPPENED?', color: accent),
+              // Ends are two cells of one crease, not a bigger decision than a
+              // batter change — so it leads, and it is one tap that closes the
+              // sheet: the scoreboard then shows the star at the other end.
+              PlayerRow(
+                name: 'SWAP ENDS',
+                subtitle: 'Flip striker and non-striker now',
+                onTap: () {
+                  store.swapStrike();
+                  Navigator.pop(context);
+                },
+              ),
               PlayerRow(
                 name: 'CHANGE BATTER',
                 subtitle: 'He retires, not out — the newcomer takes his end',
@@ -436,7 +447,9 @@ void showDismissalSheet(
     );
     return;
   }
-  // The pill row can still change the type, so this one is mutable.
+  // The wicket-type slab row can still change the type, so this one is
+  // mutable. The fielder is an id, never a display name: two players can share
+  // a name, and a name comparison that misses leaves no one credited.
   var type = initial;
   String? fielder;
   // Explicit exclusion: the out batter, the non-striker, the dismissed and
@@ -481,10 +494,10 @@ void showDismissalSheet(
                   for (final d in DismissalType.values)
                     if (d != DismissalType.retiredHurt &&
                         d != DismissalType.retiredOut)
-                      ChoiceChip(
-                        label: Text(d.label),
+                      ChoiceSlab(
+                        label: d.label,
                         selected: type == d,
-                        onSelected: (_) {
+                        onTap: () {
                           // Run-out asks its own three questions, which live in
                           // one place (RunOutForm). Keeping a second, inline
                           // copy here is how the stale one survived: bare 0..3
@@ -529,35 +542,13 @@ void showDismissalSheet(
                     return Column(
                       children: [
                         for (final id in ids)
-                          InkWell(
+                          PlayerRow(
+                            name: sheet.nameOf(id),
+                            subtitle: sheet.bowlingTeam,
+                            selected: fielder == id,
                             onTap: () => setSheet(() {
-                              fielder = fielder == sheet.nameOf(id)
-                                  ? null
-                                  : sheet.nameOf(id);
+                              fielder = fielder == id ? null : id;
                             }),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 9),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      sheet.nameOf(id),
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                  Icon(
-                                    fielder == sheet.nameOf(id)
-                                        ? Icons.radio_button_checked
-                                        : Icons.radio_button_unchecked,
-                                    color: fielder == sheet.nameOf(id)
-                                        ? Colors.green
-                                        : Colors.grey,
-                                  ),
-                                ],
-                              ),
-                            ),
                           ),
                       ],
                     );
@@ -565,17 +556,19 @@ void showDismissalSheet(
                 ),
               ],
               const SizedBox(height: 12),
-              const Text(
-                'NEXT BATTER',
-                style: TextStyle(fontWeight: FontWeight.w900),
-              ),
-              const SizedBox(height: 6),
+              RowSectionLabel('NEXT BATTER', color: context.tokens.primaryFill),
               if (waiting.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
                   child: Text(
                     'Innings complete — wicket recorded.',
-                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: context.tokens.ink70,
+                    ),
                   ),
                 )
               else
@@ -583,33 +576,31 @@ void showDismissalSheet(
                   Builder(
                     builder: (_) {
                       final returning = (sheet.batting[id]?.position ?? 0) > 0;
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: RectBtn(
-                          primary: false,
-                          onTap: () {
-                            Navigator.pop(sheetCtx);
-                            // The enum travels with the label in every path, so a
-                            // dismissal can never be recorded as something else
-                            // because two strings did not match exactly.
-                            final err = store.score(
-                              action: 'WICKET',
-                              wicketType: type.label,
-                              dismissal: type.name,
-                              fielderName: fielder,
-                              newBatterId: id,
-                            );
-                            if (err != null && context.mounted) {
-                              ScaffoldMessenger.of(context)
-                                  .showSnackBar(SnackBar(content: Text(err)));
-                            }
-                          },
-                          child: Text(
-                            returning
-                                ? '${sheet.nameOf(id)} (returning)'
-                                : sheet.nameOf(id),
-                          ),
-                        ),
+                      return PlayerRow(
+                        name: sheet.nameOf(id),
+                        subtitle: returning
+                            ? 'Retired hurt — coming back in'
+                            : 'Yet to bat • ${sheet.battingTeam}',
+                        selected: false,
+                        onTap: () {
+                          Navigator.pop(sheetCtx);
+                          // The enum travels with the label in every path, so a
+                          // dismissal can never be recorded as something else
+                          // because two strings did not match exactly.
+                          final err = store.score(
+                            action: 'WICKET',
+                            wicketType: type.label,
+                            dismissal: type.name,
+                            fielderName: fielder == null
+                                ? null
+                                : sheet.nameOf(fielder!),
+                            newBatterId: id,
+                          );
+                          if (err != null && context.mounted) {
+                            ScaffoldMessenger.of(context)
+                                .showSnackBar(SnackBar(content: Text(err)));
+                          }
+                        },
                       );
                     },
                   ),

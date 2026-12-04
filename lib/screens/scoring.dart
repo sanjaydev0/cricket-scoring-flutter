@@ -79,14 +79,16 @@ class _ScoringScreenState extends State<ScoringScreen> {
         );
         final nb = store.nbArmed;
         final preset = StylePreset.of(store.styleId);
+        // The four plain number keys wear the preset's own key face; only the
+        // event keys (4, 6, WD, NB, W) take an event role. Falls back to the
+        // theme's surface roles when a preset leaves the key face unset.
+        final keyFill = preset.keyDefault ?? context.tokens.surface;
+        final keyInk = preset.keyFg ?? context.tokens.onSurface;
         final scoreFamily = ScoreFonts.family(store.fontId);
 
         return Scaffold(
-          appBar: AppBar(
-            title: Text(
-              'INN ${m.currentInnings} • ${inn.battingTeam}',
-              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
-            ),
+          appBar: RectAppBar(
+            title: 'Inn ${m.currentInnings} • ${inn.battingTeam}',
             actions: [
               IconButton(
                 icon: Icon(store.soundOn ? Icons.volume_up : Icons.volume_off),
@@ -222,6 +224,10 @@ class _ScoringScreenState extends State<ScoringScreen> {
                       ),
                     ),
                   ],
+                  if (_creaseVisible(store)) ...[
+                    const SizedBox(height: 10),
+                    _creaseStrip(context, store),
+                  ],
                   const SizedBox(height: 10),
                   RepaintBoundary(
                     child: Card(
@@ -258,8 +264,8 @@ class _ScoringScreenState extends State<ScoringScreen> {
                                   sub: nb ? 'NB' : 'DOT',
                                   armed: nb,
                                   radius: preset.keyRadius,
-                                  color: Colors.white,
-                                  fg: Colors.black,
+                                  color: keyFill,
+                                  fg: keyInk,
                                   onTap: () => _tap(context, 'DOT'),
                                 ),
                                 KeyBtn(
@@ -267,8 +273,8 @@ class _ScoringScreenState extends State<ScoringScreen> {
                                   sub: nb ? 'N1' : 'RUN',
                                   armed: nb,
                                   radius: preset.keyRadius,
-                                  color: Colors.white,
-                                  fg: Colors.black,
+                                  color: keyFill,
+                                  fg: keyInk,
                                   onTap: () => _tap(context, 'RUNS', runs: 1),
                                 ),
                                 KeyBtn(
@@ -276,8 +282,8 @@ class _ScoringScreenState extends State<ScoringScreen> {
                                   sub: nb ? 'N2' : 'RUNS',
                                   armed: nb,
                                   radius: preset.keyRadius,
-                                  color: Colors.white,
-                                  fg: Colors.black,
+                                  color: keyFill,
+                                  fg: keyInk,
                                   onTap: () => _tap(context, 'RUNS', runs: 2),
                                 ),
                                 KeyBtn(
@@ -285,8 +291,8 @@ class _ScoringScreenState extends State<ScoringScreen> {
                                   sub: nb ? 'N3' : 'RUNS',
                                   armed: nb,
                                   radius: preset.keyRadius,
-                                  color: Colors.white,
-                                  fg: Colors.black,
+                                  color: keyFill,
+                                  fg: keyInk,
                                   onTap: () => _tap(context, 'RUNS', runs: 3),
                                 ),
                                 KeyBtn(
@@ -337,121 +343,46 @@ class _ScoringScreenState extends State<ScoringScreen> {
                               ],
                             ),
                             const SizedBox(height: 12),
-                            Stack(
-                              alignment: Alignment.center,
+                            // One rail of keys, never a floating stack: the
+                            // thumb path is a row it can learn once. PLAYERS
+                            // and EXTRAS are conditional, so the rail is two,
+                            // three or four keys wide and each key fills its
+                            // share — no key jumps to another corner.
+                            Row(
                               children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    if (store.tracking) ...[
-                                      Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          SizedBox(
-                                            width: 72,
-                                            height: 72,
-                                            child: FilledButton(
-                                              style: FilledButton.styleFrom(
-                                                backgroundColor: const Color(
-                                                  0xFF1D4ED8,
-                                                ),
-                                                foregroundColor: Colors.white,
-                                                padding: EdgeInsets.zero,
-                                                shape: RoundedRectangleBorder(
-                                                  borderRadius:
-                                                      BorderRadius.circular(20),
-                                                ),
-                                              ),
-                                              onPressed: () =>
-                                                  showPlayerStatsSheet(
-                                                    context,
-                                                    store,
-                                                  ),
-                                              child: const Icon(
-                                                Icons.groups_outlined,
-                                                size: 28,
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(height: 2),
-                                          const Text(
-                                            'PLAYERS',
-                                            style: TextStyle(
-                                              fontSize: 9,
-                                              fontWeight: FontWeight.w800,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(width: 10),
-                                    ],
-                                    Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        SizedBox(
-                                          width: 72,
-                                          height: 72,
-                                          child: FilledButton(
-                                            style: FilledButton.styleFrom(
-                                              backgroundColor: const Color(
-                                                0xFF0A0A0A,
-                                              ),
-                                              foregroundColor: Colors.white,
-                                              padding: EdgeInsets.zero,
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(20),
-                                              ),
-                                            ),
-                                            onPressed: store.canUndo
-                                                ? () => store.undo()
-                                                : null,
-                                            child: const Icon(
-                                              Icons.undo,
-                                              size: 28,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(height: 2),
-                                        const Text(
-                                          'UNDO',
-                                          style: TextStyle(
-                                            fontSize: 9,
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                        ),
-                                      ],
+                                if (store.tracking) ...[
+                                  Expanded(
+                                    child: RectBtn(
+                                      primary: false,
+                                      onTap: () =>
+                                          showPlayerStatsSheet(context, store),
+                                      child: _dockLabel('PLAYERS'),
                                     ),
-                                    if (store.advancedExtras) ...[
-                                      const SizedBox(width: 10),
-                                      FilledButton.tonal(
-                                        onPressed: () => _moreSheet(context),
-                                        child: const Text('EXTRAS'),
-                                      ),
-                                    ],
-                                  ],
+                                  ),
+                                  const SizedBox(width: 6),
+                                ],
+                                Expanded(
+                                  child: RectBtn(
+                                    onTap: store.canUndo ? store.undo : null,
+                                    child: _dockLabel('UNDO'),
+                                  ),
                                 ),
-                                Positioned(
-                                  right: 0,
-                                  bottom: 0,
-                                  child: SizedBox(
-                                    width: 48,
-                                    height: 48,
-                                    child: OutlinedButton(
-                                      style: OutlinedButton.styleFrom(
-                                        padding: EdgeInsets.zero,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            14,
-                                          ),
-                                        ),
-                                      ),
-                                      onPressed: () => _settingsSheet(context),
-                                      child: const Icon(
-                                        Icons.settings_outlined,
-                                        size: 22,
-                                      ),
+                                if (store.advancedExtras) ...[
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: RectBtn(
+                                      primary: false,
+                                      onTap: () => _moreSheet(context),
+                                      child: _dockLabel('EXTRAS'),
                                     ),
+                                  ),
+                                ],
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: RectBtn(
+                                    primary: false,
+                                    onTap: () => _settingsSheet(context),
+                                    child: _dockLabel('CONFIG'),
                                   ),
                                 ),
                               ],
@@ -542,16 +473,18 @@ class _ScoringScreenState extends State<ScoringScreen> {
                     ],
                   ],
                 ),
+                const SizedBox(height: 12),
+                // Backing out is a decision too, so it is a key in the same
+                // kit — not a bare ✕ text link in the dialog's action slot.
+                RectBtn(
+                  primary: false,
+                  onTap: () => Navigator.pop(context),
+                  child: const Text('CANCEL'),
+                ),
               ],
             ),
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('✕'),
-          ),
-        ],
       ),
     );
   }
@@ -661,6 +594,177 @@ class _ScoringScreenState extends State<ScoringScreen> {
       ),
     );
   }
+
+  /// True when the crease strip has something to say: tracking on, a live
+  /// sheet, and at least one of the three crease places filled.
+  bool _creaseVisible(MatchStore store) {
+    if (!store.tracking) return false;
+    final sheet = store.currentSheet;
+    if (sheet == null) return false;
+    return sheet.strikerId != null ||
+        sheet.nonStrikerId != null ||
+        sheet.bowlerId != null;
+  }
+
+  /// Striker, non-striker and bowler in one compact plate under the score.
+  ///
+  /// The scoreboard says what the innings is; this says who is in it. Both are
+  /// read-only at a glance and both open a picker on tap, so the umpire never
+  /// has to open PLAYERS to answer "who is on strike?".
+  Widget _creaseStrip(BuildContext context, MatchStore store) {
+    final sheet = store.currentSheet!;
+    final t = context.tokens;
+    final striker = sheet.striker;
+    final nonStriker = sheet.nonStriker;
+    final bowler = sheet.currentBowler;
+    return RectCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (striker != null || nonStriker != null)
+            // IntrinsicHeight so the striker's spine runs the full height of
+            // the taller of the two cells instead of stopping at its own text.
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (striker != null)
+                    Expanded(
+                      child: _creaseBatter(
+                        context,
+                        store,
+                        striker,
+                        isStriker: true,
+                      ),
+                    ),
+                  if (nonStriker != null)
+                    Expanded(
+                      child: _creaseBatter(
+                        context,
+                        store,
+                        nonStriker,
+                        isStriker: false,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          if (bowler != null) ...[
+            Container(height: 1, color: t.borderRow),
+            _creaseBowler(context, store, bowler),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _creaseBatter(
+    BuildContext context,
+    MatchStore store,
+    BattingCard card, {
+    required bool isStriker,
+  }) {
+    final t = context.tokens;
+    return InkWell(
+      key: Key(isStriker ? 'crease-striker' : 'crease-nonstriker'),
+      onTap: () =>
+          showBatterOptionsSheet(context, store, card, isStriker: isStriker),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const EdgeInsets.fromLTRB(12, 9, 10, 9),
+        // The live end is a 3dp spine painted over the cell, never a tinted
+        // plate: the two batters must read as two rows of one table.
+        foregroundDecoration: isStriker
+            ? BoxDecoration(
+                border: Border(left: BorderSide(color: t.primaryFill, width: 3)),
+              )
+            : null,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              isStriker ? '★ ${card.name}' : card.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 14,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              '${card.runs} (${card.balls})',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: t.ink70,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _creaseBowler(
+    BuildContext context,
+    MatchStore store,
+    BowlingCard card,
+  ) {
+    final t = context.tokens;
+    return InkWell(
+      key: const Key('crease-bowler'),
+      onTap: () => showBowlerSheet(context, store),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const EdgeInsets.fromLTRB(12, 9, 8, 9),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                card.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              '${card.wickets}-${card.runsConceded} (${card.oversDisplay} ov)',
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
+            ),
+            Icon(Icons.chevron_right, size: 18, color: t.mutedInk),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// A dock key's face. Wrapped in [FittedBox] so the word shrinks rather than
+  /// being ellipsised when four keys share a 320dp rail. No colour of its own:
+  /// the key's foreground decides, so a disabled UNDO keeps full-contrast ink.
+  Widget _dockLabel(String label) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Text(
+      label,
+      maxLines: 1,
+      style: const TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w900,
+        letterSpacing: 0.6,
+      ),
+    ),
+  );
 
   void _moreSheet(BuildContext context) => showExtrasSheet(context, store);
   void _settingsSheet(BuildContext context) =>

@@ -10,6 +10,7 @@ import 'package:cricket_scoring/screens/club.dart';
 import 'package:cricket_scoring/screens/history.dart';
 import 'package:cricket_scoring/screens/home.dart';
 import 'package:cricket_scoring/screens/scorecard.dart';
+import 'package:cricket_scoring/screens/scoring.dart';
 import 'package:cricket_scoring/screens/setup.dart';
 import 'package:cricket_scoring/screens/sheets.dart';
 import 'package:cricket_scoring/screens/widgets.dart';
@@ -539,6 +540,103 @@ void main() {
     expect(find.textContaining('OVER 01'), findsOneWidget);
     // The scorecard shortcut is a key, not a text link.
     expect(find.text('SCORECARD'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the live crease strip names all three at the crease', (
+    tester,
+  ) async {
+    final s = fixture();
+    await phone(tester, ScoringScreen(s));
+
+    final striker = find.byKey(const Key('crease-striker'));
+    final nonStriker = find.byKey(const Key('crease-nonstriker'));
+    final bowler = find.byKey(const Key('crease-bowler'));
+    expect(striker, findsOneWidget);
+    expect(nonStriker, findsOneWidget);
+    expect(bowler, findsOneWidget);
+
+    expect(
+      find.descendant(of: striker, matching: find.textContaining('Player 1')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: nonStriker,
+        matching: find.textContaining('Player 2'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: bowler, matching: find.textContaining('Batter 1')),
+      findsOneWidget,
+    );
+    // Only the striker's cell carries the star, so the two ends never read
+    // the same at a glance.
+    expect(
+      find.descendant(of: striker, matching: find.textContaining('★')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: nonStriker, matching: find.textContaining('★')),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the striker cell opens the batter sheet with SWAP ENDS', (
+    tester,
+  ) async {
+    final s = fixture();
+    await phone(tester, ScoringScreen(s));
+    await tester.tap(find.byKey(const Key('crease-striker')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('SWAP ENDS'), findsOneWidget);
+    expect(find.text('CHANGE BATTER'), findsOneWidget);
+    expect(find.text('RETIRE OUT'), findsOneWidget);
+
+    // The swap is the store's, not a UI rearrangement: the star moves ends.
+    await tester.tap(find.text('SWAP ENDS'));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('crease-striker')),
+        matching: find.textContaining('Player 2'),
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the crease bowler row opens the bowler picker', (tester) async {
+    final s = fixture();
+    await phone(tester, ScoringScreen(s));
+    await tester.tap(find.byKey(const Key('crease-bowler')));
+    await tester.pumpAndSettle();
+    expect(find.text('CHANGE BOWLER'), findsOneWidget);
+    expect(find.text('Tap a name; they bowl the whole over.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the scoring screen fits 320dp with every dock key', (
+    tester,
+  ) async {
+    final s = fixture();
+    s.setAdvancedExtras(true);
+    tester.view.physicalSize = const Size(960, 1600);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(home: ScoringScreen(s)));
+    await tester.pumpAndSettle();
+    // Four keys on the narrowest phone we target: players, undo, extras, config.
+    for (final label in ['PLAYERS', 'UNDO', 'EXTRAS', 'CONFIG']) {
+      expect(
+        find.widgetWithText(RectBtn, label),
+        findsOneWidget,
+        reason: '$label is a dock key',
+      );
+    }
     expect(tester.takeException(), isNull);
   });
 
