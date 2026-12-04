@@ -698,6 +698,15 @@ class RuleChip extends StatelessWidget {
   }
 }
 
+/// Short, unambiguous tag for a team name — `BLUE XI` becomes `BLUE`, and a
+/// two-word name keeps only its first word so it fits a compact assign key.
+String teamTag(String team) {
+  final t = team.trim();
+  if (t.isEmpty) return 'TEAM';
+  final first = t.split(RegExp(r'\s+')).first.toUpperCase();
+  return first.length <= 7 ? first : first.substring(0, 7);
+}
+
 /// One row of rule chips, stretched to equal height.
 ///
 /// Setup and the mid-match config render the same rule grid, so the two screens

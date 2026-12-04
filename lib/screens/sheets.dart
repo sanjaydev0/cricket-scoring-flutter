@@ -294,8 +294,8 @@ void showSettingsSheet(BuildContext context, MatchStore store) {
   // rebuild after every squad tick.
   final benchCtrl = TextEditingController();
   var benchAll = false;
-  final tagA = _teamTag(cfg.teamA);
-  final tagB = _teamTag(cfg.teamB);
+  final tagA = teamTag(cfg.teamA);
+  final tagB = teamTag(cfg.teamB);
 
   bool isDirty() =>
       overs != cfg.totalOvers ||
@@ -650,7 +650,7 @@ void _declareWinner(
   required bool unsaved,
   required BuildContext sheetCtx,
 }) {
-  final tag = _teamTag(team);
+  final tag = teamTag(team);
   final colorValue = team == store.match?.config.teamA
       ? MatchStore.teamAColor
       : MatchStore.teamBColor;
@@ -805,15 +805,6 @@ void showLookSheet(BuildContext context, MatchStore store) {
       ),
     ),
   );
-}
-
-/// Short, unambiguous tag for a team name — `BLUE XI` becomes `BLUE`, and a
-/// two-word name keeps only its first word so it fits a 60dp assign button.
-String _teamTag(String team) {
-  final t = team.trim();
-  if (t.isEmpty) return 'TEAM';
-  final first = t.split(RegExp(r'\s+')).first.toUpperCase();
-  return first.length <= 7 ? first : first.substring(0, 7);
 }
 
 /// Has this player batted or bowled in the live innings? Such a player can
@@ -1069,7 +1060,9 @@ class _SquadMemberRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = context.colors;
+    final m = store.match!;
     final played = _hasPlayed(store, id);
+    final otherTeam = team == m.config.teamA ? m.config.teamB : m.config.teamA;
     return PlayerRow(
       name: store.playerName(id),
       // A locked row always says why it will not respond. The lock glyph
@@ -1079,28 +1072,66 @@ class _SquadMemberRow extends StatelessWidget {
       subtitle: played ? 'Already played' : (common ? 'Both XIs' : null),
       enabled: !played,
       onTap: null,
-      trailing: SizedBox(
-        width: 44,
-        height: 44,
-        child: IconButton(
-          padding: EdgeInsets.zero,
-          iconSize: 18,
-          tooltip: played ? 'Already played — locked' : 'Bench from $team',
-          icon: Icon(
-            played ? Icons.lock_outline : Icons.close,
-            color: played ? context.tokens.lockedInk : cs.onSurface,
-          ),
-          onPressed: played
-              ? null
-              : () {
-                  final err = store.removeFromSquad(team, id);
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // A player who has not batted or bowled yet can switch sides. One
+          // tap, and a refused move puts him back rather than losing the pick.
+          if (!played && !common)
+            SizedBox(
+              width: 44,
+              height: 44,
+              child: IconButton(
+                padding: EdgeInsets.zero,
+                iconSize: 18,
+                tooltip: 'Move to $otherTeam',
+                icon: Icon(Icons.swap_horiz, color: cs.onSurface),
+                onPressed: () {
+                  final removed = store.removeFromSquad(team, id);
+                  if (removed != null) {
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(removed)));
+                    return;
+                  }
+                  final added = store.addToSquad(otherTeam, id, cap: m.config.playersPerSide);
                   setSheet(() {});
-                  if (err != null) {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(SnackBar(content: Text(err)));
+                  if (added != null) {
+                    store.addToSquad(team, id, cap: m.config.playersPerSide);
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(added)));
                   }
                 },
-        ),
+              ),
+            ),
+          SizedBox(
+            width: 44,
+            height: 44,
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              iconSize: 18,
+              tooltip: played
+                  ? 'Already played — locked'
+                  : 'Bench from $team',
+              icon: Icon(
+                played ? Icons.lock_outline : Icons.close,
+                color: played ? context.tokens.lockedInk : cs.onSurface,
+              ),
+              onPressed: played
+                  ? null
+                  : () {
+                      final err = store.removeFromSquad(team, id);
+                      setSheet(() {});
+                      if (err != null) {
+                        ScaffoldMessenger.of(
+                          context,
+                        ).showSnackBar(SnackBar(content: Text(err)));
+                      }
+                    },
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1230,16 +1261,10 @@ class _BenchPool extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: TextField(
+                child: RectField(
+                  label: 'Search roster',
                   controller: ctrl,
-                  textCapitalization: TextCapitalization.words,
-                  style: const TextStyle(fontSize: 13),
-                  decoration: const InputDecoration(
-                    hintText: 'Search roster',
-                    prefixIcon: Icon(Icons.search, size: 18),
-                    border: OutlineInputBorder(),
-                    isDense: true,
-                  ),
+                  prefixIcon: Icons.search,
                   onChanged: (_) => setSheet(() {}),
                 ),
               ),
@@ -1322,22 +1347,22 @@ class _BenchRow extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _AssignBtn(
-            label: _teamTag(m.config.teamA),
+          AssignTeamBtn(
+            label: '+${teamTag(m.config.teamA)}',
             color: const Color(MatchStore.teamAColor),
             enabled: !aFull,
             onTap: () => assign(m.config.teamA),
           ),
           const SizedBox(width: 4),
-          _AssignBtn(
-            label: _teamTag(m.config.teamB),
+          AssignTeamBtn(
+            label: '+${teamTag(m.config.teamB)}',
             color: const Color(MatchStore.teamBColor),
             enabled: !bFull,
             onTap: () => assign(m.config.teamB),
           ),
           if (common > 0 && !shared) ...[
             const SizedBox(width: 4),
-            _AssignBtn(
+            AssignTeamBtn(
               label: 'BOTH',
               color: context.tokens.primaryFill,
               enabled: !aFull && !bFull,
@@ -1370,56 +1395,6 @@ class _BenchRow extends StatelessWidget {
 /// so it cannot take the standard 52dp key's padding. It is still a rect key —
 /// solid fill, full-contrast ink, square corners — not a Material TextButton
 /// pretending to be one.
-class _AssignBtn extends StatelessWidget {
-  final String label;
-  final Color color;
-  final bool enabled;
-  final VoidCallback onTap;
-  const _AssignBtn({
-    required this.label,
-    required this.color,
-    required this.enabled,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    final ink = enabled ? Colors.white : t.lockedInk;
-    return Material(
-      color: enabled ? color : t.lockedFill,
-      borderRadius: BorderRadius.circular(context.spacing.radiusSm),
-      child: InkWell(
-        onTap: enabled ? onTap : null,
-        borderRadius: BorderRadius.circular(context.spacing.radiusSm),
-        child: Container(
-          height: 44,
-          constraints: const BoxConstraints(minWidth: 44),
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(context.spacing.radiusSm),
-            border: enabled
-                ? null
-                : Border.all(color: t.surfaceOutline, width: 1.5),
-          ),
-          child: Text(
-            '+$label',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 0.4,
-              color: ink,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// Create a brand-new player mid-match. He is born on the club roster and
 /// lands in the bench pool, then gets assigned with +TEAM (one commit each,
 /// so undo still steps back a single change).

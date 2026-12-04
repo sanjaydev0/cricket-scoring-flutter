@@ -83,9 +83,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a player picked for one squad leaves the other list', (
-    tester,
-  ) async {
+  testWidgets('a player drafted to one squad leaves the pool', (tester) async {
     final s = fixture();
     await phone(tester, SetupScreen(s));
     await tester.tap(find.text('TRACK STATS'));
@@ -94,13 +92,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(PlayerRow, 'Batter 1'));
     await tester.pumpAndSettle();
-    // The pick joins the pinned XI block, and the ledger names both sides.
-    expect(find.widgetWithText(PlayerRow, 'Batter 1'), findsOneWidget);
-    expect(find.text('BLUE'), findsWidgets);
-    // Switching to RED hides it: nobody plays for two XIs.
-    await tester.tap(find.byKey(const Key('squad-slab-B')));
-    await tester.pumpAndSettle();
-    expect(find.widgetWithText(PlayerRow, 'Batter 1'), findsNothing);
+    // He is on the BLUE board with his own escape hatches...
+    expect(find.byTooltip('Remove from BLUE'), findsOneWidget);
+    expect(find.byTooltip('Move to RED'), findsOneWidget);
+    // ...and gone from the pool, so nobody can be drafted twice.
+    expect(find.text('Batter 1'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -125,8 +121,9 @@ void main() {
       ),
       findsOneWidget,
     );
-    // The pool still offers empty radios, so the pick reads as one checklist.
-    expect(find.byIcon(Icons.radio_button_unchecked), findsWidgets);
+    // The pool offers two named assign keys per row instead of a bare radio:
+    // "which team?" is answered at the row, not by remembering the open tab.
+    expect(find.byType(AssignTeamBtn), findsWidgets);
 
     final box = tester.widget<Container>(
       find.descendant(of: row, matching: find.byType(Container)).first,
@@ -143,7 +140,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a full XI hides the pool and says why', (tester) async {
+  testWidgets('a full XI disables its key and a full match hides the pool', (
+    tester,
+  ) async {
     final s = fixture();
     s.draft.playersPerSide = 2;
     await phone(tester, SetupScreen(s));
@@ -156,17 +155,50 @@ void main() {
     await tester.tap(find.widgetWithText(PlayerRow, 'Batter 2'));
     await tester.pumpAndSettle();
 
-    // At cap the pool is gone rather than greyed out with an XI FULL tag.
-    expect(find.textContaining('XI FULL'), findsOneWidget);
-    expect(find.widgetWithText(PlayerRow, 'Batter 3'), findsNothing);
-    expect(find.widgetWithText(PlayerRow, 'Player 1'), findsNothing);
-    // The two picks are still there, radios filled.
-    expect(find.byIcon(Icons.radio_button_checked), findsNWidgets(2));
-    // Freeing a slot brings the pool straight back.
-    await tester.tap(find.widgetWithText(PlayerRow, 'Batter 1'));
+    // The board grew, so bring the pool back into view before reading it.
+    Future<void> revealPoolRow(String name) => tester.scrollUntilVisible(
+      find.widgetWithText(PlayerRow, name),
+      160,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    AssignTeamBtn keyFor(String tag) => tester
+        .widgetList<AssignTeamBtn>(find.byType(AssignTeamBtn))
+        .firstWhere((b) => b.label == tag);
+
+    await revealPoolRow('Player 1');
+    expect(keyFor('+BLUE').enabled, isFalse, reason: 'BLUE is at cap');
+    expect(keyFor('+RED').enabled, isTrue, reason: 'RED still has room');
+
+    // One full XI does not close the pool: the other side still drafts.
+    await tester.tap(
+      find.descendant(
+        of: find.widgetWithText(PlayerRow, 'Player 1'),
+        matching: find.text('+RED'),
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(find.textContaining('XI FULL'), findsNothing);
-    expect(find.widgetWithText(PlayerRow, 'Batter 3'), findsOneWidget);
+    await revealPoolRow('Player 2');
+    await tester.tap(
+      find.descendant(
+        of: find.widgetWithText(PlayerRow, 'Player 2'),
+        matching: find.text('+RED'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Both full: the pool is gone rather than a column of greyed names.
+    expect(find.textContaining('BOTH XIs FULL'), findsOneWidget);
+    expect(find.widgetWithText(PlayerRow, 'Player 3'), findsNothing);
+
+    // Freeing a slot brings it straight back.
+    await tester.ensureVisible(find.byTooltip('Remove from BLUE').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Remove from BLUE').first);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('BOTH XIs FULL'), findsNothing);
+    await revealPoolRow('Player 3');
+    expect(find.widgetWithText(PlayerRow, 'Player 3'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -243,12 +275,57 @@ void main() {
     // Picking is not a sort key: the pool does not reshuffle under the thumb.
     await tester.tap(find.widgetWithText(PlayerRow, 'Player 4'));
     await tester.pumpAndSettle();
-    expect(
-      tester.getTopLeft(find.widgetWithText(PlayerRow, 'Batter 1')).dy,
-      lessThan(
-        tester.getTopLeft(find.widgetWithText(PlayerRow, 'Batter 2')).dy,
-      ),
+    await tester.scrollUntilVisible(
+      find.widgetWithText(PlayerRow, 'Player 2'),
+      200,
+      scrollable: find.byType(Scrollable).first,
     );
+    expect(
+      tester.getTopLeft(find.widgetWithText(PlayerRow, 'Player 1')).dy,
+      lessThan(tester.getTopLeft(find.widgetWithText(PlayerRow, 'Player 2')).dy),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the board drafts, swaps and undoes without leaving the list', (
+    tester,
+  ) async {
+    final s = fixture();
+    await phone(tester, SetupScreen(s));
+    await tester.tap(find.text('TRACK STATS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('2. SQUADS'));
+    await tester.pumpAndSettle();
+
+    Finder keyIn(String player, String label) => find.descendant(
+      of: find.widgetWithText(PlayerRow, player),
+      matching: find.text(label),
+    );
+
+    await tester.tap(keyIn('Batter 1', '+BLUE'));
+    await tester.pumpAndSettle();
+    expect(find.text('1/6'), findsOneWidget);
+    expect(find.byTooltip('Remove from BLUE'), findsOneWidget);
+    expect(find.byTooltip('Move to RED'), findsOneWidget);
+    expect(find.textContaining('Added Batter 1 to TEAM A'), findsOneWidget);
+
+    // Oops — wrong team. One tap moves him across.
+    await tester.tap(find.byTooltip('Move to RED'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Remove from BLUE'), findsNothing);
+    expect(find.byTooltip('Remove from RED'), findsOneWidget);
+    expect(find.textContaining('Moved Batter 1 to TEAM B'), findsOneWidget);
+
+    // Off the squad entirely.
+    await tester.tap(find.byTooltip('Remove from RED'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Remove from RED'), findsNothing);
+    expect(find.textContaining('Removed Batter 1 from TEAM B'), findsOneWidget);
+
+    // UNDO restores the shape before the removal: back on RED.
+    await tester.tap(find.text('UNDO'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Remove from RED'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

@@ -37,6 +37,12 @@ class _SetupScreenState extends State<SetupScreen> {
   String _qb = '';
   final Map<String, TextEditingController> _searchCtrls = {};
 
+  /// The last squad edit, named on the recovery strip, plus the exact squad
+  /// shape before it so UNDO is a restore rather than an inverse guess.
+  ({String id, String kind, String team})? _last;
+  Set<String>? _undoA;
+  Set<String>? _undoB;
+
   MatchStore get store => widget.store;
 
   @override
@@ -718,37 +724,7 @@ class _SetupScreenState extends State<SetupScreen> {
             ],
           ),
         ),
-        Padding(
-          padding: EdgeInsets.fromLTRB(sp.md, 10, sp.md, 10),
-          child: Row(
-            children: [
-              Expanded(
-                child: RectField(
-                  label: 'Search players',
-                  controller: _searchCtrls.putIfAbsent(
-                    _active,
-                    () => TextEditingController(),
-                  ),
-                  prefixIcon: Icons.search,
-                  suffixIcon: _query.isEmpty
-                      ? null
-                      : IconButton(
-                          icon: const Icon(Icons.clear, size: 20),
-                          tooltip: 'Clear search',
-                          onPressed: () {
-                            _searchCtrls[_active]?.clear();
-                            _setQuery('');
-                          },
-                        ),
-                  onChanged: _setQuery,
-                ),
-              ),
-              const SizedBox(width: 8),
-              _addButton(context),
-            ],
-          ),
-        ),
-        Expanded(child: _roster(context)),
+        Expanded(child: _draftView(context)),
       ],
     );
   }
@@ -898,202 +874,510 @@ class _SetupScreenState extends State<SetupScreen> {
     setState(() => sel.add(p.id));
   }
 
-  Widget _roster(BuildContext context) {
+  /// The draft workspace: both squads at the top, then the pool to draft from.
+  ///
+  /// The squad board is the tracking view — "did I put Shiva on the right
+  /// team?" is answered by reading two blocks of names, not by switching a tab
+  /// and remembering what the other side held. Every name in it carries its own
+  /// escape hatch: ⇄ moves him across, ✕ drops him back to the bench, and the
+  /// strip under the board can undo either one.
+  Widget _draftView(BuildContext context) {
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(child: _squadBoard(context)),
+        if (_last != null) SliverToBoxAdapter(child: _recoveryStrip(context)),
+        SliverToBoxAdapter(child: _poolHeader(context)),
+        ..._poolSlivers(context),
+        const SliverToBoxAdapter(child: SizedBox(height: 16)),
+      ],
+    );
+  }
+
+  // --- squad board ---------------------------------------------------------
+
+  Widget _squadBoard(BuildContext context) {
+    final a = _sorted(store.clubRoster.where((p) => _squadA.contains(p.id)));
+    final b = _sorted(store.clubRoster.where((p) => _squadB.contains(p.id)));
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+      child: Column(
+        children: [
+          _squadBlock(context, 'TEAM A', a),
+          const SizedBox(height: 8),
+          _squadBlock(context, 'TEAM B', b),
+        ],
+      ),
+    );
+  }
+
+  Widget _squadBlock(BuildContext context, String side, List<Player> players) {
     final t = context.tokens;
-    final sel = _activeSel;
-    final other = _otherSel;
+    final sp = context.spacing;
+    final isA = side == 'TEAM A';
+    final color = Color(isA ? MatchStore.teamAColor : MatchStore.teamBColor);
+    final name = (isA ? _teamAName : _teamBName).toUpperCase();
+    final cap = cfg.playersPerSide;
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: t.surface,
+        border: Border.all(color: color, width: 1.5),
+        borderRadius: BorderRadius.circular(sp.radiusMd),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            color: color,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.6,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+                Text(
+                  '${players.length}/$cap',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w900,
+                    color: Colors.white,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (players.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              child: Text(
+                'Nobody yet — draft from the list below',
+                style: TextStyle(fontSize: 11, color: t.ink70),
+              ),
+            )
+          else
+            for (final p in players)
+              PlayerRow(
+                name: p.name,
+                subtitle: _squadA.contains(p.id) && _squadB.contains(p.id)
+                    ? 'Both XIs'
+                    : null,
+                selected: true,
+                spine: color,
+                onTap: () => _showStats(context, p),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.radio_button_checked,
+                      size: 18,
+                      color: color,
+                    ),
+                    if (!(_squadA.contains(p.id) && _squadB.contains(p.id)))
+                      _boardKey(
+                        icon: Icons.swap_horiz,
+                        tooltip: 'Move to ${isA ? _teamBName : _teamAName}',
+                        onTap: () => _moveAcrossById(
+                          p.id,
+                          isA ? 'TEAM A' : 'TEAM B',
+                        ),
+                      ),
+                    _boardKey(
+                      icon: Icons.close,
+                      tooltip: 'Remove from $name',
+                      onTap: () => _bench(p, isA),
+                    ),
+                  ],
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+
+  Widget _boardKey({
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback onTap,
+  }) {
+    return SizedBox(
+      width: 38,
+      height: 44,
+      child: IconButton(
+        padding: EdgeInsets.zero,
+        iconSize: 18,
+        tooltip: tooltip,
+        icon: Icon(icon, color: context.tokens.onSurface),
+        onPressed: onTap,
+      ),
+    );
+  }
+
+  // --- recovery ------------------------------------------------------------
+
+  /// What just happened, with the two ways out of it.
+  ///
+  /// A mis-tap used to be a hunt through two lists. Now the last draft, swap or
+  /// removal stays named on a plate with `MOVE TO <OTHER>` (or `ADD BACK`) and
+  /// `UNDO` beside it, so the fix is one tap at the place the mistake happened.
+  Widget _recoveryStrip(BuildContext context) {
+    final t = context.tokens;
+    final last = _last!;
+    final name = store.playerName(last.id);
+    final line = switch (last.kind) {
+      'add' => 'Added $name to ${last.team}',
+      'move' => 'Moved $name to ${last.team}',
+      _ => 'Removed $name from ${last.team}',
+    };
+    final otherTeam = last.team == 'TEAM A' ? 'TEAM B' : 'TEAM A';
+    final otherName = otherTeam == 'TEAM A' ? _teamAName : _teamBName;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: t.primaryFill,
+        borderRadius: BorderRadius.circular(context.spacing.radiusSm),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              line,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: t.onPrimaryFill,
+                fontWeight: FontWeight.w800,
+                fontSize: 12,
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          _stripKey(
+            last.kind == 'remove'
+                ? 'ADD BACK'
+                : 'MOVE TO ${teamTag(otherName)}',
+            () => last.kind == 'remove'
+                ? _addTo(last.team, last.id)
+                : _moveAcrossById(last.id, last.team),
+          ),
+          const SizedBox(width: 6),
+          _stripKey('UNDO', _undoSquads),
+        ],
+      ),
+    );
+  }
+
+  Widget _stripKey(String label, VoidCallback onTap) {
+    final t = context.tokens;
+    return Semantics(
+      button: true,
+      label: label,
+      child: ExcludeSemantics(
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(6),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 32),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              border: Border.all(color: t.onPrimaryFill, width: 1.5),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              label,
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 0.4,
+                color: t.onPrimaryFill,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // --- pool ----------------------------------------------------------------
+
+  Widget _poolHeader(BuildContext context) {
+    final sp = context.spacing;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(sp.md, 12, sp.md, 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: RectField(
+              label: 'Search players',
+              controller: _searchCtrls.putIfAbsent(
+                _active,
+                () => TextEditingController(),
+              ),
+              prefixIcon: Icons.search,
+              suffixIcon: _query.isEmpty
+                  ? null
+                  : IconButton(
+                      icon: const Icon(Icons.clear, size: 20),
+                      tooltip: 'Clear search',
+                      onPressed: () {
+                        _searchCtrls[_active]?.clear();
+                        _setQuery('');
+                      },
+                    ),
+              onChanged: _setQuery,
+            ),
+          ),
+          const SizedBox(width: 8),
+          _addButton(context),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _poolSlivers(BuildContext context) {
+    final t = context.tokens;
     final cap = cfg.playersPerSide;
     final q = _query.toLowerCase().trim();
-    final selected = _sorted(store.clubRoster.where((p) => sel.contains(p.id)));
-    // Cross-exclusion: a player already picked for the other side is gone from
-    // this list, not greyed out. The shared slot is filled from tab 1.
+    // A player already drafted to EITHER side has left the pool. Cross
+    // exclusion is real: nobody plays for two XIs unless double-side is on, and
+    // that shared slot is chosen once from the board's ⇄, never by drafting
+    // twice.
     final pool = _sorted(
       store.clubRoster.where(
         (p) =>
             p.active &&
-            !sel.contains(p.id) &&
-            !other.contains(p.id) &&
+            !_squadA.contains(p.id) &&
+            !_squadB.contains(p.id) &&
             (q.isEmpty || p.searchKey.contains(q)),
       ),
     );
-    final ledger = (sel.isNotEmpty || other.isNotEmpty)
-        ? _ledger(context)
-        : null;
-    // At cap the pool has nothing legal to offer, so it is gone rather than
-    // dimmed: a column of greyed names with an XI FULL tag is noise, not
-    // information. Removing a player brings it straight back.
-    final full = sel.length >= cap;
-    return LayoutBuilder(
-      builder: (context, box) {
-        // The picked XI is never hidden behind the pool: it pins while it fits
-        // the viewport, and above that it scrolls — but still leads the list.
-        final blockH = selected.length * 48.0 + 1.5;
-        final pins = selected.isNotEmpty && blockH <= box.maxHeight;
-        return CustomScrollView(
-          slivers: [
-            if (ledger != null)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                  child: ledger,
-                ),
-              ),
-            if (selected.isNotEmpty && pins)
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: _PinnedBlock(
-                  height: blockH,
-                  child: _selectedBlock(context, selected),
-                ),
-              )
-            else if (selected.isNotEmpty)
-              SliverToBoxAdapter(child: _selectedBlock(context, selected)),
-            if (pool.isEmpty && !full)
-              const SliverToBoxAdapter(
-                child: EmptyState(
-                  compact: true,
-                  icon: Icons.group_add_outlined,
-                  title: 'NO PLAYERS YET',
-                  message: 'Add one with the + above, or build the roster first in CLUB + PLAYERS.',
-                ),
-              )
-            else if (full)
-              // At cap the pool has nothing legal to offer, so it is gone
-              // rather than dimmed: a column of greyed names with an XI FULL
-              // tag is noise, not information. Removing a player brings it
-              // straight back.
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-                  child: Text(
-                    'XI FULL · $cap OF $cap — REMOVE A PLAYER TO SWAP',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.2,
-                      color: t.ink70,
-                    ),
-                  ),
-                ),
-              )
-            else
-              SliverList(
-                delegate: SliverChildBuilderDelegate((context, i) {
-                  final p = pool[i];
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    // No trailing override: an available player carries the
-                    // default empty radio, so the pick reads as one checklist
-                    // rather than a list of add buttons.
-                    child: PlayerRow(
-                      name: p.name,
-                      onTap: () => setState(() => sel.add(p.id)),
-                      onLongPress: () => _showStats(context, p),
-                    ),
-                  );
-                }, childCount: pool.length),
-              ),
-            const SliverToBoxAdapter(child: SizedBox(height: 16)),
-          ],
-        );
-      },
-    );
-  }
-
-  /// The picked XI, pinned above the pool. Opaque `surface` behind a 1.5px
-  /// rule: names pass beneath it. No shadow — depth here is frame-led.
-  Widget _selectedBlock(BuildContext context, List<Player> players) {
-    final t = context.tokens;
-    final sel = _activeSel;
-    final spine = Color(
-      _activeIsA ? MatchStore.teamAColor : MatchStore.teamBColor,
-    );
-    return Container(
-      decoration: BoxDecoration(
-        color: t.surface,
-        border: Border(bottom: BorderSide(color: t.surfaceOutline, width: 1.5)),
-      ),
-      child: Column(
-        children: [
-          for (final p in players)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: PlayerRow(
-                name: p.name,
-                selected: true,
-                spine: spine,
-                onTap: () => setState(() => sel.remove(p.id)),
-                onLongPress: () => _showStats(context, p),
+    final bothFull =
+        _squadA.length >= cap && _squadB.length >= cap;
+    if (bothFull) {
+      return [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            child: Text(
+              'BOTH XIs FULL · $cap OF $cap — REMOVE A PLAYER TO SWAP',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.2,
+                color: t.ink70,
               ),
             ),
-        ],
-      ),
-    );
-  }
-
-  /// Both squads at a glance: "did I put Shiva on the right team?" without
-  /// switching slabs. Names wrap; a list that hides names cannot answer it.
-  Widget _ledger(BuildContext context) {
-    return RectCard(
-      soft: true,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      child: Column(
-        children: [
-          _ledgerLine(context, MatchStore.teamAColor, _teamAName, _squadA),
-          const SizedBox(height: 8),
-          _ledgerLine(context, MatchStore.teamBColor, _teamBName, _squadB),
-        ],
-      ),
-    );
-  }
-
-  Widget _ledgerLine(
-    BuildContext context,
-    int color,
-    String team,
-    Set<String> ids,
-  ) {
-    final t = context.tokens;
-    final players = _sorted(store.clubRoster.where((p) => ids.contains(p.id)));
-    final names = players.isEmpty ? '—' : players.map((p) => p.name).join(', ');
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 3),
-          child: TeamDot(color, size: 8),
+          ),
         ),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      ];
+    }
+    if (pool.isEmpty) {
+      return const [
+        SliverToBoxAdapter(
+          child: EmptyState(
+            compact: true,
+            icon: Icons.group_add_outlined,
+            title: 'NO PLAYERS LEFT',
+            message:
+                'Everyone on the roster is already in a squad. Add one with the + above, or build the roster first in CLUB + PLAYERS.',
+          ),
+        ),
+      ];
+    }
+    return [
+      SliverList(
+        delegate: SliverChildBuilderDelegate(
+          (context, i) => _poolRow(context, pool[i]),
+          childCount: pool.length,
+        ),
+      ),
+    ];
+  }
+
+  /// One bench row: tap drafts to the active team, a swipe drafts to a named
+  /// one, and the two keys say the same thing without a gesture.
+  Widget _poolRow(BuildContext context, Player p) {
+    final t = context.tokens;
+    final cap = cfg.playersPerSide;
+    final aFull = _squadA.length >= cap;
+    final bFull = _squadB.length >= cap;
+    final shared = _squadA.any(_squadB.contains);
+
+    Widget swipeFace(bool toA) => Container(
+      alignment: toA ? Alignment.centerLeft : Alignment.centerRight,
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      color: Color(toA ? MatchStore.teamAColor : MatchStore.teamBColor),
+      child: Text(
+        toA ? '← ${teamTag(_teamAName)}' : '${teamTag(_teamBName)} →',
+        style: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w900,
+          fontSize: 12,
+          letterSpacing: 0.6,
+        ),
+      ),
+    );
+
+    return Dismissible(
+      key: ValueKey('pool-${p.id}'),
+      direction: DismissDirection.horizontal,
+      // startToEnd is a rightward swipe: the right-hand team.
+      background: swipeFace(false),
+      secondaryBackground: swipeFace(true),
+      confirmDismiss: (dir) async {
+        // Never let the list own the result: the pool is rebuilt from the
+        // squads, so the row leaves because the player moved, not because a
+        // widget was thrown away.
+        _addTo(dir == DismissDirection.endToStart ? 'TEAM A' : 'TEAM B', p.id);
+        return false;
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: PlayerRow(
+          name: p.name,
+          onTap: () => _addTo(_active, p.id),
+          onLongPress: () => _showStats(context, p),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                team.toUpperCase(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 9.5,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 0.6,
-                  color: t.onSurface,
-                ),
+              AssignTeamBtn(
+                label: '+${teamTag(_teamAName)}',
+                color: const Color(MatchStore.teamAColor),
+                enabled: !aFull,
+                onTap: () => _addTo('TEAM A', p.id),
               ),
-              const SizedBox(height: 1),
-              Text(
-                names,
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  height: 1.3,
-                  color: t.mutedInk,
-                ),
+              const SizedBox(width: 4),
+              AssignTeamBtn(
+                label: '+${teamTag(_teamBName)}',
+                color: const Color(MatchStore.teamBColor),
+                enabled: !bFull,
+                onTap: () => _addTo('TEAM B', p.id),
               ),
+              if (cfg.commonPlayers > 0 && !shared) ...[
+                const SizedBox(width: 4),
+                AssignTeamBtn(
+                  label: 'BOTH',
+                  color: t.primaryFill,
+                  enabled: !aFull && !bFull,
+                  onTap: () => _addBoth(p.id),
+                ),
+              ],
             ],
           ),
         ),
-      ],
+      ),
     );
+  }
+
+  // --- squad mutations -----------------------------------------------------
+
+  /// Copies both squads so UNDO restores the exact previous shape, whichever
+  /// action follows.
+  void _snapshot() {
+    _undoA = {..._squadA};
+    _undoB = {..._squadB};
+  }
+
+  void _toast(String msg) => ScaffoldMessenger.of(
+    context,
+  ).showSnackBar(SnackBar(content: Text(msg)));
+
+  void _addTo(String team, String id) {
+    final cap = cfg.playersPerSide;
+    final sel = team == 'TEAM A' ? _squadA : _squadB;
+    final other = team == 'TEAM A' ? _squadB : _squadA;
+    if (sel.contains(id)) return;
+    if (sel.length >= cap) {
+      _toast('$team is full at $cap — remove a player, or raise players per side.');
+      return;
+    }
+    if (other.contains(id)) {
+      if (cfg.commonPlayers <= 0) {
+        _toast('Already in the other XI.');
+        return;
+      }
+      final overlap = _squadA.where(_squadB.contains).length;
+      if (overlap >= cfg.commonPlayers) {
+        _toast('Only ${cfg.commonPlayers} common player allowed.');
+        return;
+      }
+    }
+    _snapshot();
+    setState(() {
+      sel.add(id);
+      _last = (id: id, kind: 'add', team: team);
+    });
+  }
+
+  void _addBoth(String id) {
+    final cap = cfg.playersPerSide;
+    if (_squadA.length >= cap || _squadB.length >= cap) {
+      _toast('Both XIs must have a free slot for a shared player.');
+      return;
+    }
+    _snapshot();
+    setState(() {
+      _squadA.add(id);
+      _squadB.add(id);
+      _last = (id: id, kind: 'add', team: 'both XIs');
+    });
+  }
+
+  /// Moves a player across. Validated against the destination's cap, so a swap
+  /// can never overflow the other XI.
+  void _moveAcrossById(String id, String from) {
+    final to = from == 'TEAM A' ? 'TEAM B' : 'TEAM A';
+    final dest = to == 'TEAM A' ? _squadA : _squadB;
+    final cap = cfg.playersPerSide;
+    if (dest.length >= cap) {
+      _toast('$to is full at $cap — remove a player there first.');
+      return;
+    }
+    _snapshot();
+    setState(() {
+      _squadA.remove(id);
+      _squadB.remove(id);
+      dest.add(id);
+      _last = (id: id, kind: 'move', team: to);
+    });
+  }
+
+  void _bench(Player p, bool fromA) {
+    _snapshot();
+    setState(() {
+      (fromA ? _squadA : _squadB).remove(p.id);
+      _last = (id: p.id, kind: 'remove', team: fromA ? 'TEAM A' : 'TEAM B');
+    });
+  }
+
+  void _undoSquads() {
+    final a = _undoA;
+    final b = _undoB;
+    if (a == null || b == null) return;
+    setState(() {
+      _squadA
+        ..clear()
+        ..addAll(a);
+      _squadB
+        ..clear()
+        ..addAll(b);
+      _last = null;
+      _undoA = null;
+      _undoB = null;
+    });
   }
 
   // --- stats sheet ---------------------------------------------------------
@@ -1184,29 +1468,4 @@ class _SetupScreenState extends State<SetupScreen> {
     PlayerRole.allRounder => 'All-rounder',
     PlayerRole.keeper => 'Keeper',
   };
-}
-
-/// A fixed-height, pinned sliver. The block's height is known before it is
-/// built (48dp a row), so pinning never needs a measurement pass.
-class _PinnedBlock extends SliverPersistentHeaderDelegate {
-  final double height;
-  final Widget child;
-  const _PinnedBlock({required this.height, required this.child});
-
-  @override
-  double get minExtent => height;
-
-  @override
-  double get maxExtent => height;
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) => child;
-
-  @override
-  bool shouldRebuild(covariant _PinnedBlock old) =>
-      old.height != height || old.child != child;
 }
