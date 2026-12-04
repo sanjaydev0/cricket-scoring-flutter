@@ -978,19 +978,13 @@ class _SetupScreenState extends State<SetupScreen> {
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.radio_button_checked,
-                      size: 18,
-                      color: color,
-                    ),
+                    Icon(Icons.radio_button_checked, size: 18, color: color),
                     if (!(_squadA.contains(p.id) && _squadB.contains(p.id)))
                       _boardKey(
                         icon: Icons.swap_horiz,
                         tooltip: 'Move to ${isA ? _teamBName : _teamAName}',
-                        onTap: () => _moveAcrossById(
-                          p.id,
-                          isA ? 'TEAM A' : 'TEAM B',
-                        ),
+                        onTap: () =>
+                            _moveAcrossById(p.id, isA ? 'TEAM A' : 'TEAM B'),
                       ),
                     _boardKey(
                       icon: Icons.close,
@@ -1164,8 +1158,7 @@ class _SetupScreenState extends State<SetupScreen> {
             (q.isEmpty || p.searchKey.contains(q)),
       ),
     );
-    final bothFull =
-        _squadA.length >= cap && _squadB.length >= cap;
+    final bothFull = _squadA.length >= cap && _squadB.length >= cap;
     if (bothFull) {
       return [
         SliverToBoxAdapter(
@@ -1191,8 +1184,7 @@ class _SetupScreenState extends State<SetupScreen> {
             compact: true,
             icon: Icons.group_add_outlined,
             title: 'NO PLAYERS LEFT',
-            message:
-                'Everyone on the roster is already in a squad. Add one with the + above, or build the roster first in CLUB + PLAYERS.',
+            message: 'Everyone on the roster is already in a squad. Add one with the + above, or build the roster first in CLUB + PLAYERS.',
           ),
         ),
       ];
@@ -1291,9 +1283,8 @@ class _SetupScreenState extends State<SetupScreen> {
     _undoB = {..._squadB};
   }
 
-  void _toast(String msg) => ScaffoldMessenger.of(
-    context,
-  ).showSnackBar(SnackBar(content: Text(msg)));
+  void _toast(String msg) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
 
   void _addTo(String team, String id) {
     final cap = cfg.playersPerSide;
@@ -1301,7 +1292,9 @@ class _SetupScreenState extends State<SetupScreen> {
     final other = team == 'TEAM A' ? _squadB : _squadA;
     if (sel.contains(id)) return;
     if (sel.length >= cap) {
-      _toast('$team is full at $cap — remove a player, or raise players per side.');
+      _toast(
+        '$team is full at $cap — remove a player, or raise players per side.',
+      );
       return;
     }
     if (other.contains(id)) {

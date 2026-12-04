@@ -352,7 +352,10 @@ void main() {
       ),
     );
     final before = tester.getSize(find.byType(RectBtn));
-    expect(tester.widget<RaisedPlate>(find.byType(RaisedPlate)).pressed, isFalse);
+    expect(
+      tester.widget<RaisedPlate>(find.byType(RaisedPlate)).pressed,
+      isFalse,
+    );
 
     final gesture = await tester.startGesture(
       tester.getCenter(find.byType(RectBtn)),
@@ -360,13 +363,19 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     // The face has moved into the bevel...
-    expect(tester.widget<RaisedPlate>(find.byType(RaisedPlate)).pressed, isTrue);
+    expect(
+      tester.widget<RaisedPlate>(find.byType(RaisedPlate)).pressed,
+      isTrue,
+    );
     // ...but the control's box is byte-identical, so a keypad grid cannot jump.
     expect(tester.getSize(find.byType(RectBtn)), before);
 
     await gesture.up();
     await tester.pumpAndSettle();
-    expect(tester.widget<RaisedPlate>(find.byType(RaisedPlate)).pressed, isFalse);
+    expect(
+      tester.widget<RaisedPlate>(find.byType(RaisedPlate)).pressed,
+      isFalse,
+    );
     expect(tester.getSize(find.byType(RectBtn)), before);
   });
 

@@ -565,10 +565,7 @@ void showDismissalSheet(
                   ),
                   child: Text(
                     'Innings complete — wicket recorded.',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: context.tokens.ink70,
-                    ),
+                    style: TextStyle(fontSize: 12, color: context.tokens.ink70),
                   ),
                 )
               else

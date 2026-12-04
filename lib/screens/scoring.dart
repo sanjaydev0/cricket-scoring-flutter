@@ -677,7 +677,9 @@ class _ScoringScreenState extends State<ScoringScreen> {
         // plate: the two batters must read as two rows of one table.
         foregroundDecoration: isStriker
             ? BoxDecoration(
-                border: Border(left: BorderSide(color: t.primaryFill, width: 3)),
+                border: Border(
+                  left: BorderSide(color: t.primaryFill, width: 3),
+                ),
               )
             : null,
         child: Column(
@@ -688,10 +690,7 @@ class _ScoringScreenState extends State<ScoringScreen> {
               isStriker ? '★ ${card.name}' : card.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontWeight: FontWeight.w800,
-                fontSize: 14,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
             ),
             const SizedBox(height: 2),
             Text(
