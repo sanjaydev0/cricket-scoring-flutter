@@ -106,6 +106,46 @@ void main() {
     }
   });
 
+  testWidgets('the stepper numeral is a wheel: drag it instead of tapping', (
+    tester,
+  ) async {
+    var value = 6;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: UmpireTheme.light(),
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => BentoStepper(
+              label: 'Overs',
+              value: value,
+              min: 1,
+              max: 50,
+              onChanged: (v) => setState(() => value = v),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    // Drag up three steps: 18dp each.
+    await tester.drag(find.text('6'), const Offset(0, -54));
+    await tester.pumpAndSettle();
+    expect(value, 9, reason: 'drag up adds one per 18dp');
+
+    // And back down.
+    await tester.drag(find.text('9'), const Offset(0, 36));
+    await tester.pumpAndSettle();
+    expect(value, 7, reason: 'drag down removes one per 18dp');
+
+    // The bound is a wall, not a slope: it clamps and stops firing.
+    await tester.drag(find.text('7'), const Offset(0, 400));
+    await tester.pumpAndSettle();
+    expect(value, 1, reason: 'clamped at min');
+    await tester.drag(find.text('1'), const Offset(0, 400));
+    await tester.pumpAndSettle();
+    expect(value, 1, reason: 'already at min — nothing to do');
+  });
+
   testWidgets('an empty archive explains itself', (tester) async {
     final s = MatchStore();
     await tester.pumpWidget(MaterialApp(home: HistoryScreen(s)));

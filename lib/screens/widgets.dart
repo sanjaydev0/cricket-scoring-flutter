@@ -1,4 +1,8 @@
+import 'dart:async' show Timer;
+
+import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 
 import 'dart:math' show sin;
 
@@ -48,27 +52,91 @@ Future showAppSheet(
 /// This is the whole of depth in the app. A soft shadow is invisible at 10,000
 /// lux and costs GPU overdraw; a solid edge is a colour the sun cannot flatten.
 /// The band is opaque by construction, so nothing behind it leaks through.
+///
+/// **The Travel Rule.** A pressed plate moves its face *down into* its own
+/// edge by 2dp and leaves a 1dp lip showing — the movement of a real key. The
+/// face is moved with `Transform.translate`, never with padding, so the
+/// control's box is byte-identical whether it is pressed or not and a keypad
+/// grid can never reflow under a thumb.
 class RaisedPlate extends StatelessWidget {
   final Color face;
   final double radius;
   final double depth;
+  final bool pressed;
   final Widget child;
   const RaisedPlate({
     required this.face,
     required this.radius,
     required this.child,
     this.depth = 3,
+    this.pressed = false,
     super.key,
   });
 
+  /// How far the face travels. Two dp is the whole bevel minus its lip, capped
+  /// by [depth] so a shallower plate cannot push its face out of the frame.
+  double get travel => pressed ? (depth >= 2 ? 2.0 : depth) : 0.0;
+
   @override
-  Widget build(BuildContext context) => Container(
-    padding: EdgeInsets.only(bottom: depth),
-    decoration: BoxDecoration(
-      color: context.tokens.edgeOf(face),
-      borderRadius: BorderRadius.circular(radius),
+  Widget build(BuildContext context) {
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    return Container(
+      padding: EdgeInsets.only(bottom: depth),
+      decoration: BoxDecoration(
+        color: context.tokens.edgeOf(face),
+        borderRadius: BorderRadius.circular(radius),
+      ),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(end: travel),
+        duration: reduced ? Duration.zero : const Duration(milliseconds: 80),
+        curve: Curves.easeOutCubic,
+        builder: (_, dy, child) =>
+            dy == 0 ? child! : Transform.translate(offset: Offset(0, dy), child: child),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// Owns the pointer-down state that drives [RaisedPlate.pressed].
+///
+/// A `Listener` rather than a gesture recognizer: the press must land on
+/// pointer-DOWN (a thumb needs the confirmation the instant it touches, not
+/// when it lifts), and it must not compete in the gesture arena with the
+/// button's own tap or with an enclosing scroll view.
+class _PressFeedback extends StatefulWidget {
+  final Color face;
+  final double radius;
+  final Widget child;
+  const _PressFeedback({
+    required this.face,
+    required this.radius,
+    required this.child,
+  });
+
+  @override
+  State<_PressFeedback> createState() => _PressFeedbackState();
+}
+
+class _PressFeedbackState extends State<_PressFeedback> {
+  bool _pressed = false;
+
+  void _set(bool v) {
+    if (_pressed == v) return;
+    setState(() => _pressed = v);
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (_) => _set(true),
+    onPointerUp: (_) => _set(false),
+    onPointerCancel: (_) => _set(false),
+    child: RaisedPlate(
+      face: widget.face,
+      radius: widget.radius,
+      pressed: _pressed,
+      child: widget.child,
     ),
-    child: child,
   );
 }
 
@@ -181,7 +249,7 @@ class RectBtn extends StatelessWidget {
     // Only the solid plates are raised. An outline button is a drawn edge, not
     // a physical key, so giving it a bevel would contradict its own metaphor.
     if (disabled || !(primary || danger)) return button;
-    return RaisedPlate(
+    return _PressFeedback(
       face: fillColor,
       radius: context.spacing.radiusSm,
       child: button,
@@ -318,11 +386,19 @@ class BentoTile extends StatelessWidget {
   }
 }
 
-/// A bento tile whose control is a rectangular − value + stepper.
+/// A bento tile whose control is a rectangular − value + stepper, where the
+/// value itself is a wheel.
 ///
 /// The keys are 44dp squares with an 8px radius: a pastel circular icon button
 /// reads as stock Material and disappears next to the tile's hard frame.
-class BentoStepper extends StatelessWidget {
+///
+/// **The Wheel Rule.** The numeral is the control, not a label. Dragging it
+/// vertically scrubs the value one integer per 18dp of travel (drag up to add,
+/// down to remove, each step firing a selection haptic), and a mouse wheel over
+/// it does the same on desktop. That is how an umpire sets 20 overs: one flick
+/// instead of fourteen taps. The `−` and `+` keys keep their single tap and add
+/// hold-to-repeat, so the old gesture still works exactly as it did.
+class BentoStepper extends StatefulWidget {
   final String label;
   final int value;
   final int min;
@@ -338,13 +414,82 @@ class BentoStepper extends StatelessWidget {
   });
 
   @override
+  State<BentoStepper> createState() => _BentoStepperState();
+}
+
+class _BentoStepperState extends State<BentoStepper> {
+  /// One drag can cross several steps inside a single frame, so the live value
+  /// is mirrored here. Reading `widget.value` for every step would have dropped
+  /// all but the first: the parent cannot rebuild mid-update.
+  late int _value = widget.value;
+  Timer? _repeat;
+  double _dragAcc = 0;
+
+  /// Pixels of vertical travel per integer. Small enough to feel free, large
+  /// enough that a steady thumb does not skip two.
+  static const double _stepPx = 18;
+
+  @override
+  void didUpdateWidget(BentoStepper old) {
+    super.didUpdateWidget(old);
+    if (widget.value != _value) _value = widget.value;
+  }
+
+  @override
+  void dispose() {
+    _repeat?.cancel();
+    super.dispose();
+  }
+
+  void _step(int delta) {
+    final next = (_value + delta).clamp(widget.min, widget.max);
+    if (next == _value) return;
+    setState(() => _value = next);
+    HapticFeedback.selectionClick();
+    widget.onChanged(next);
+  }
+
+  void _startRepeat(int delta) {
+    _repeat?.cancel();
+    _repeat = Timer.periodic(const Duration(milliseconds: 110), (_) {
+      // Stop at the bound rather than hammering a dead key for a second.
+      if ((_value + delta).clamp(widget.min, widget.max) == _value) {
+        _stopRepeat();
+        return;
+      }
+      _step(delta);
+    });
+  }
+
+  void _stopRepeat() {
+    _repeat?.cancel();
+    _repeat = null;
+  }
+
+  /// Consumes drag travel in whole steps. A drag past the bound parks the
+  /// accumulator at zero so reversing direction responds immediately.
+  void _wheel(double dy) {
+    _dragAcc += dy;
+    while (_dragAcc <= -_stepPx) {
+      _dragAcc += _stepPx;
+      _step(1);
+    }
+    while (_dragAcc >= _stepPx) {
+      _dragAcc -= _stepPx;
+      _step(-1);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final sp = context.spacing;
     final t = context.tokens;
 
     Widget key(IconData icon, bool on, int delta) {
-      final tip = delta < 0 ? 'Decrease $label' : 'Increase $label';
+      final tip = delta < 0
+          ? 'Decrease ${widget.label}'
+          : 'Increase ${widget.label}';
       return Semantics(
         button: true,
         enabled: on,
@@ -352,7 +497,13 @@ class BentoStepper extends StatelessWidget {
         child: Tooltip(
           message: tip,
           child: InkWell(
-            onTap: on ? () => onChanged(value + delta) : null,
+            onTap: on ? () => _step(delta) : null,
+            // InkWell has no long-press start/end: `onLongPress` starts the
+            // repeat and the highlight leaving (release or cancel) ends it.
+            onLongPress: on ? () => _startRepeat(delta) : null,
+            onHighlightChanged: (v) {
+              if (!v) _stopRepeat();
+            },
             borderRadius: BorderRadius.circular(sp.radiusSm),
             child: Container(
               width: 44,
@@ -373,33 +524,49 @@ class BentoStepper extends StatelessWidget {
     }
 
     return BentoTile(
-      label: label,
+      label: widget.label,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          key(Icons.remove, value > min, -1),
+          key(Icons.remove, _value > widget.min, -1),
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              // ScaleDown: a two-digit value keeps the tile's rhythm at a 2x
-              // system text size instead of overflowing its box.
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  '$value',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w900,
-                    height: 1,
-                    color: t.onSurface,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onVerticalDragStart: (_) => _dragAcc = 0,
+              onVerticalDragUpdate: (d) => _wheel(d.delta.dy),
+              onVerticalDragEnd: (_) => _dragAcc = 0,
+              onVerticalDragCancel: () => _dragAcc = 0,
+              child: Listener(
+                onPointerSignal: (e) {
+                  if (e is PointerScrollEvent) _wheel(e.scrollDelta.dy * 3);
+                },
+                child: Semantics(
+                  label: '${widget.label}: $_value',
+                  hint: 'Drag or scroll to change',
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    // ScaleDown: a two-digit value keeps the tile's rhythm at a
+                    // 2x system text size instead of overflowing its box.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '$_value',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w900,
+                          height: 1,
+                          color: t.onSurface,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-          key(Icons.add, value < max, 1),
+          key(Icons.add, _value < widget.max, 1),
         ],
       ),
     );
@@ -507,6 +674,163 @@ class RuleChip extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A rectangular choice key — the replacement for Material's `ChoiceChip`
+/// and `SegmentedButton`.
+///
+/// A chip is a pill, and pills are banned. This is the same selection language
+/// the rest of the app speaks: 8px corners, a 1.5px frame, and a solid
+/// `primaryFill` plate with `onPrimaryFill` ink once chosen. [swatch] carries a
+/// style-preset colour; [fontFamily] renders a score-font sample in its own
+/// face. The state is a plate *and* `Semantics.selected`, never colour alone.
+class ChoiceSlab extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  /// Optional leading dot (a style preset's hero colour).
+  final Color? swatch;
+
+  /// Optional face for the label itself (a score-font sample).
+  final String? fontFamily;
+  final double fontSize;
+
+  /// True inside a grid cell: the slab fills its width and centres its label.
+  final bool expand;
+  final String? semanticsLabel;
+  const ChoiceSlab({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.swatch,
+    this.fontFamily,
+    this.fontSize = 13,
+    this.expand = false,
+    this.semanticsLabel,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final sp = context.spacing;
+    final ink = selected ? t.onPrimaryFill : t.onSurface;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: semanticsLabel ?? label,
+      child: ExcludeSemantics(
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(sp.radiusSm),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: selected ? t.primaryFill : t.surface,
+              border: Border.all(
+                color: selected ? t.primaryFill : t.surfaceOutline,
+                width: 1.5,
+              ),
+              borderRadius: BorderRadius.circular(sp.radiusSm),
+            ),
+            child: Row(
+              mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (swatch != null) ...[
+                  Container(
+                    width: 12,
+                    height: 12,
+                    decoration: BoxDecoration(
+                      color: swatch,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: t.borderRow),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                ],
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: fontFamily,
+                      fontWeight: FontWeight.w800,
+                      fontSize: fontSize,
+                      height: 1.1,
+                      color: ink,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Solid team-colour assign key: `+BLUE`, `+RED`, `BOTH`.
+///
+/// Dense by design — three of these sit in the trailing slot of one roster row,
+/// so it cannot take the standard 52dp key's padding. It is still a rect key:
+/// solid fill, full-contrast ink, 8px corners, and a readable label when
+/// disabled (`lockedFill` / `lockedInk`) instead of a faded wash.
+class AssignTeamBtn extends StatelessWidget {
+  final String label;
+  final Color color;
+  final bool enabled;
+  final VoidCallback onTap;
+  const AssignTeamBtn({
+    required this.label,
+    required this.color,
+    required this.enabled,
+    required this.onTap,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final sp = context.spacing;
+    final ink = enabled ? Colors.white : t.lockedInk;
+    return Material(
+      color: enabled ? color : t.lockedFill,
+      borderRadius: BorderRadius.circular(sp.radiusSm),
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        borderRadius: BorderRadius.circular(sp.radiusSm),
+        child: Container(
+          height: 44,
+          constraints: const BoxConstraints(minWidth: 44),
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(sp.radiusSm),
+            border: enabled
+                ? null
+                : Border.all(color: t.surfaceOutline, width: 1.5),
+          ),
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 0.4,
+              color: ink,
+            ),
           ),
         ),
       ),
@@ -642,7 +966,7 @@ class KeyBtn extends StatelessWidget {
     // lives inside the fixed 72dp cell, so the grid never reflows.
     return SizedBox(
       height: 72,
-      child: RaisedPlate(
+      child: _PressFeedback(
         face: bg ?? context.tokens.surfaceTint,
         radius: radius,
         child: key,

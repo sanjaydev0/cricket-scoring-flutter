@@ -336,6 +336,80 @@ void main() {
     expect(find.text('14'), findsOneWidget);
     expect(find.text('Ravi Kumar'), findsOneWidget);
   });
+
+  testWidgets('a pressed plate travels into its edge and never reflows', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        const Center(
+          child: SizedBox(
+            width: 160,
+            height: 52,
+            child: RectBtn(onTap: _noop, child: Text('GO')),
+          ),
+        ),
+      ),
+    );
+    final before = tester.getSize(find.byType(RectBtn));
+    expect(tester.widget<RaisedPlate>(find.byType(RaisedPlate)).pressed, isFalse);
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(RectBtn)),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+
+    // The face has moved into the bevel...
+    expect(tester.widget<RaisedPlate>(find.byType(RaisedPlate)).pressed, isTrue);
+    // ...but the control's box is byte-identical, so a keypad grid cannot jump.
+    expect(tester.getSize(find.byType(RectBtn)), before);
+
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(tester.widget<RaisedPlate>(find.byType(RaisedPlate)).pressed, isFalse);
+    expect(tester.getSize(find.byType(RectBtn)), before);
+  });
+
+  testWidgets('a choice slab is a plate when chosen, an outline when not', (
+    tester,
+  ) async {
+    var chosen = false;
+    await tester.pumpWidget(
+      StatefulBuilder(
+        builder: (context, setState) => app(
+          ChoiceSlab(
+            label: 'All-rounder',
+            selected: chosen,
+            onTap: () => setState(() => chosen = !chosen),
+          ),
+        ),
+      ),
+    );
+    final tokens = UmpireTheme.light().extension<DesignTokens>()!;
+    BoxDecoration decoOf() =>
+        tester
+                .widget<Container>(
+                  find
+                      .descendant(
+                        of: find.byType(ChoiceSlab),
+                        matching: find.byType(Container),
+                      )
+                      .first,
+                )
+                .decoration!
+            as BoxDecoration;
+
+    expect(decoOf().color, tokens.surface);
+    expect((decoOf().border! as Border).top.color, tokens.surfaceOutline);
+
+    await tester.tap(find.text('All-rounder'));
+    await tester.pumpAndSettle();
+
+    expect(chosen, isTrue);
+    expect(decoOf().color, tokens.primaryFill);
+    // A chip is a pill; this is not. The 8px rect radius is the whole point.
+    expect(decoOf().borderRadius, BorderRadius.circular(8));
+  });
 }
 
 void _noop() {}
