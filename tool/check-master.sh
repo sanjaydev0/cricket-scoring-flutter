@@ -91,7 +91,7 @@ fi
 # rules ban — and one stray Card is how the old chrome creeps back.
 # scoreboard.dart and scoring.dart are allowlisted on purpose: the hero tile
 # and the keypad are the arcade surface and are not rebuilt.
-STOCK="$(grep -rnE '\b(Card|ListTile|SwitchListTile|ExpansionTile|FilledButton|ElevatedButton|OutlinedButton|TextButton)\(' \
+STOCK="$(grep -rnE '\b(Card|ListTile|SwitchListTile|ExpansionTile|FilledButton|ElevatedButton|OutlinedButton|TextButton|ChoiceChip|FilterChip|SegmentedButton|DropdownButton|DropdownButtonFormField)\(' \
   lib/screens --include='*.dart' 2>/dev/null \
   | grep -v '^lib/screens/widgets.dart:' \
   | grep -vE '^lib/screens/(scoreboard|scoring)\.dart:' || true)"
@@ -114,4 +114,19 @@ if [ -n "$PRESET" ]; then
   exit 1
 fi
 
-echo "APP.md ok ($WORDS words, v$APP_BASE) + token gate ok (raw colors: $TOTAL_RAW/10) + chrome gate ok (kit only, no preset leak)"
+# ---- 4. Doc drift ---------------------------------------------------------
+# The docs describe the shipped kit. When a pattern is retired (the three-state
+# gully rule, the segmented innings switcher, live sharing) the docs must move
+# in the same commit, or the inventory teaches a control the app no longer has.
+# W+2 run-out badges are legal and are not matched here.
+DOCFILES="APP.md DESIGN.md docs/ui-inventory.html .impeccable/design.json tool/release.sh"
+DRIFT="$(grep -nF -e '0/1/2' -e '+0 → +1 → +2' -e 'three-state' \
+  -e 'cycle through three values' -e 'Segmented innings switcher' -e 'live sharing' \
+  $DOCFILES 2>/dev/null || true)"
+if [ -n "$DRIFT" ]; then
+  echo "FAIL: retired claim still in the docs — rewrite the doc, not the app:" >&2
+  echo "$DRIFT" | head -n 10 >&2
+  exit 1
+fi
+
+echo "APP.md ok ($WORDS words, v$APP_BASE) + token gate ok (raw colors: $TOTAL_RAW/10) + chrome gate ok (kit only, no preset leak) + docs gate ok"

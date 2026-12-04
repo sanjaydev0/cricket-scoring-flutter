@@ -72,6 +72,11 @@
   .m-tile .val{font-size:20px;font-weight:900;text-align:center}
   .m-chip2{display:inline-block;border:1.5px solid #0f172a;border-radius:8px;padding:6px 8px;font-size:10px;font-weight:900;margin:2px;background:#fff}
   .m-chip2.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .m-slab{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:1;min-height:44px;border:1.5px solid #0f172a;border-radius:8px;background:#fff;font-size:12px;font-weight:800;padding:8px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m-slab.on{background:var(--carbon);border-color:var(--carbon);color:#fff}
+  .m-slabs{display:flex;gap:8px}
+  .m-slabs+.m-slabs{margin-top:8px}
+  .m-swatch{width:12px;height:12px;border-radius:50%;background:var(--blue);border:1px solid var(--line);flex:none}
   .m-row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cbd5e1;padding:8px 6px;font-size:12px;font-weight:800}
   .m-row.locked{background:var(--locked);color:#0f172a}
   .m-row.sel{background:var(--carbon);color:#fff;border-bottom-color:var(--carbon)}
@@ -151,7 +156,7 @@
         <div><span class="m-chip2">FREE HIT ON</span> <span class="m-chip2 on">DOUBLE-SIDE +1</span></div>
         <div style="height:5px"></div>
         <div class="m-rectbtn" style="padding:10px;font-size:10px">NEXT: PICK SQUADS · 5/6 • 5/6</div></div>
-      <p>Two workspaces instead of one long column. Tab 1 is the shape of the match: 2-up team fields, a 48dp batting-first slab pair, two bento steppers, and a 2×3 rule-chip grid (wide/no-ball cycle 0/1/2; <code>ADV EXTRAS</code> is tagged <code>PHONE</code> because it is a store setting, not a match rule). Tab 2 is the picker: team slabs, pinned search + add, a both-squads ledger, the picked XI pinned while it fits, then the pool by appearances. Tracking off hides tab 2 and the footer starts the match.</p>
+      <p>Two workspaces instead of one long column. Tab 1 is the shape of the match: 2-up team fields, a 48dp batting-first slab pair, two bento wheel steppers, and a 2×3 rule-chip grid (wide/no-ball toggle between <code>+0</code> and <code>+1</code>; each chip may carry one hint line under its label; <code>ADV EXTRAS</code> is tagged <code>PHONE</code> because it is a store setting, not a match rule). Tab 2 is the draft: team slabs, pinned search + add, a both-squads board with ⇄ / ✕ per name and an UNDO strip, the picked XI pinned while it fits, then the pool by appearances. Tracking off hides tab 2 and the footer starts the match.</p>
       <button class="copybtn" data-id="screen.setup">COPY ID</button>
     </div>
     <div class="card" data-tags="setup format rules overs players side wide no-ball free hit last man double-side common player">
@@ -170,8 +175,11 @@
     </div>
     <div class="card" data-tags="scoring keypad hero strip live umpire main">
       <h3>Scoring (umpire screen)</h3><div class="id">screen.scoring</div><div class="ref">lib/screens/scoring.dart · route <code>/scoring</code></div>
-      <div class="mock"><div class="m-appbar"><span>INN 1 • TEAM</span><span class="icons">♪ ☰ 🎨</span></div><div style="height:8px"></div><div class="m-hero"><div class="score">54/1</div><div class="meta">OVERS 3.2/6 · CRR 16.20 · EXTRAS 0</div></div></div>
-      <p>Hero tile, over strip, keypad grid, UNDO + PLAYERS + EXTRAS row, and the mid-match config sheet behind the menu action.</p>
+      <div class="mock"><div class="m-appbar"><span>INN 1 • TEAM</span><span class="icons">♪ ☰ 🎨</span></div><div style="height:8px"></div><div class="m-hero"><div class="score">54/1</div><div class="meta">OVERS 3.2/6 · CRR 16.20 · EXTRAS 0</div></div><div style="height:6px"></div>
+        <div class="m-card"><div style="display:flex"><div class="body" style="flex:1;border-left:4px solid var(--carbon)"><b style="font-size:12px">★ Sanjay</b><div class="m-sub">18 (12)</div></div><div class="body" style="flex:1"><b style="font-size:12px">Rohit</b><div class="m-sub">34 (21)</div></div></div><div style="border-top:1px solid var(--line)" class="body"><b style="font-size:11px">BOWLER</b> <span class="m-sub" style="display:inline">Ravi 2.0-0-18-3 ›</span></div></div><div style="height:6px"></div>
+        <div style="display:flex;gap:6px"><div class="m-rectbtn sec" style="flex:1;font-size:10px">PLAYERS</div><div class="m-rectbtn" style="flex:1;font-size:10px">UNDO</div><div class="m-rectbtn sec" style="flex:1;font-size:10px">EXTRAS</div><div class="m-rectbtn sec" style="flex:1;font-size:10px">CONFIG</div></div><div style="height:6px"></div>
+        <div class="m-keypad"><div class="m-key" style="background:#fff">0</div><div class="m-key" style="background:#fff">1</div><div class="m-key" style="background:#fff">2</div><div class="m-key" style="background:#fff">3</div><div class="m-key" style="background:#fff">4</div><div class="m-key" style="background:#fff">6</div></div></div>
+      <p>Hero tile, over strip, then the live crease strip: striker, non-striker and bowler as three tappable rows (the striker carries a 3dp spine, not a tinted plate) so "who is on strike?" never needs a sheet. Under it one four-key utility dock — PLAYERS / UNDO / EXTRAS / CONFIG — where each key fills its share of the rail, then the keypad and the mid-match config sheet behind CONFIG.</p>
       <button class="copybtn" data-id="screen.scoring">COPY ID</button>
     </div>
     <div class="card" data-tags="scoreboard hero strip shared">
@@ -241,8 +249,9 @@
         <div class="m-card"><div class="m-band"><span>Club</span><span>2</span></div><div class="m-srow"><span>Gully Kings<small>DEFAULT CLUB — new players are added here</small></span><span>●</span></div><div class="m-srow"><span>Sunday XI<small>Tap to set as default club</small></span><span>○</span></div></div><div style="height:6px"></div>
         <div style="display:flex;gap:16px;border-bottom:2px solid var(--line);font-size:11px;font-weight:900;letter-spacing:1px;margin-bottom:6px"><span style="border-bottom:2px solid var(--carbon);padding:5px 0;margin-bottom:-2px">PLAYERS</span><span style="color:var(--muted);padding:5px 0">STATS</span></div>
         <div class="m-field">🔍 Search players</div><div style="height:5px"></div>
+        <div style="display:flex;gap:8px"><div class="m-rectbtn" style="flex:1;height:52px;line-height:22px">+ ADD PLAYER</div><div class="m-rectbtn sec" style="flex:1;height:52px;line-height:22px">BULK ADD</div></div><div style="height:5px"></div>
         <div class="m-card"><div class="m-srow"><span><b style="font-size:11px">RS</b> Rohit Sharma<small>Batter • RHB • none</small></span><span><small>MATCHES</small>3 ›</span></div><div class="m-srow" style="background:var(--locked)"><span>Sanjay • INACTIVE<small>Bowler • RHB • fast</small></span><span><small>MATCHES</small>0 ›</span></div></div></div>
-      <p>Local PIN profiles, the club as rows (never chips — a club row carries rename and delete), one card per homogeneous list with a single rule between rows, and inactive players locked by <code>DetailRow.dimmed</code> (solid <code>lockedFill</code> + <code>lockedInk</code> + a written INACTIVE tag), never by an opacity.</p>
+      <p>Local PIN profiles, the club as rows (never chips — a club row carries rename and delete), one card per homogeneous list with a single rule between rows, and inactive players locked by <code>DetailRow.dimmed</code> (solid <code>lockedFill</code> + <code>lockedInk</code> + a written INACTIVE tag), never by an opacity. Search sits on top and the roster is on the first paint — creation is not an inline form. Two 52dp keys open sheets instead: <code>+ ADD PLAYER</code> (name, two-up batting slabs, bowling and role <code>Wrap</code>s, one ADD PLAYER key) and <code>BULK ADD</code>. A name that already exists opens the clash sheet, which offers <code>RENAME THAT PLAYER</code> / <code>DELETE THAT PLAYER</code> rather than a dead end.</p>
       <button class="copybtn" data-id="screen.club">COPY ID</button>
     </div>
   </div>
@@ -402,8 +411,17 @@
     <div class="card" data-tags="bento tile stepper rule chip toggle">
       <h3>Bento tile + rule chip</h3><div class="id">widget.bentotile</div><div class="ref">lib/screens/widgets.dart · BentoTile, BentoStepper, RuleChip</div>
       <div class="mock"><div class="m-bento"><div class="m-tile"><b>OVERS</b><div class="val">− 6 +</div></div><div class="m-tile"><b>PLAYERS / SIDE</b><div class="val">− 8 +</div></div></div><div style="height:6px"></div><span class="m-chip2 on">FREE HIT ON</span><span class="m-chip2">WIDE +0</span><span class="m-chip2">ADV EXTRAS OFF</span></div>
-      <p>Stepper keys are 44dp rectangles inside the tile, never circular <code>IconButton</code>s. Active chip = solid <code>primaryFill</code>; inactive = <code>surface</code> + 1.5px outline. Chips may cycle three values (<code>+0 → +1 → +2</code>) and carry a <code>PHONE</code> tag when the setting outlives the match. Two tiles sit 2-up and stack under 360dp.</p>
+      <p>A wheel stepper, not a pair of buttons: two 44dp rect keys (a bound key is <code>lockedFill</code> with no tap) around the numeral, and the numeral is a drag surface — 18dp of vertical travel is one step, so one pull crosses several, with the live value mirrored locally and a haptic per step. Never a circular <code>IconButton</code>. A rule chip is two-state: a tap toggles the two legal values (<code>+0</code>/<code>+1</code>, <code>ON</code>/<code>OFF</code>, <code>ONE</code>/<code>NONE</code>), never a third. Active chip = solid <code>primaryFill</code>; inactive = <code>surface</code> + 1.5px outline; one hint line under the label may explain the rule, and a <code>PHONE</code> tag marks a setting that outlives the match. Two tiles sit 2-up and stack under 360dp.</p>
       <button class="copybtn" data-id="widget.bentotile">COPY ID</button>
+    </div>
+    <div class="card" data-tags="choiceslab slab select value preset font pair slab choice chip dropdown segmented">
+      <h3>ChoiceSlab</h3><div class="id">widget.choiceslab</div><div class="ref">lib/screens/widgets.dart · 8px rect, 44dp min, single line</div>
+      <div class="mock">
+        <div class="m-slabs"><span class="m-slab on"><span class="m-swatch"></span>UMPIRE PRO</span><span class="m-slab">SOLAR FLARE</span></div>
+        <div class="m-slabs"><span class="m-slab">Right-hand bat</span><span class="m-slab on">Left-hand bat</span></div>
+      </div>
+      <p>The selector for a value that is not a person and not a rule. 8px rect (<code>radiusSm</code>), 44dp min, one line with ellipsis; <code>expand</code> fills its grid cell. Selected = <code>primaryFill</code> + <code>onPrimaryFill</code> and <code>Semantics.selected</code>; unselected = <code>surface</code> + 1.5px <code>surfaceOutline</code>. An optional 12dp swatch dot carries a style-preset colour and an optional face carries a score-font sample. Two sit 2-up for a pair of answers, a <code>Wrap</code> holds a longer set. A slab picks a value, a row picks a person, a chip states a rule — stock <code>ChoiceChip</code>, <code>SegmentedButton</code> and <code>DropdownButton</code> are banned in the screen layer.</p>
+      <button class="copybtn" data-id="widget.choiceslab">COPY ID</button>
     </div>
     <div class="card" data-tags="teamdot teampill team color blue red locked">
       <h3>TeamDot / TeamPill</h3><div class="id">widget.teamdot</div><div class="ref">lib/screens/widgets.dart · store.teamAColor/teamBColor</div>
@@ -412,10 +430,10 @@
       <button class="copybtn" data-id="widget.teamdot">COPY ID</button>
     </div>
     <div class="card" data-tags="tabs underline workspace stage setup">
-      <h3>Underline tabs</h3><div class="id">widget.underlinetabs</div><div class="ref">lib/screens/widgets.dart · accent underline, 2.5px</div>
+      <h3>Underline tabs (workspace stages)</h3><div class="id">widget.underlinetabs.stage</div><div class="ref">lib/screens/widgets.dart · accent underline, 2.5px</div>
       <div class="mock"><div style="display:flex;border-bottom:1px solid #d7dee8"><span style="flex:1;text-align:center;font-size:11px;font-weight:800;padding-bottom:6px;border-bottom:2.5px solid #0A57D0;color:#0A57D0">1. FORMAT &amp; RULES</span><span style="flex:1;text-align:center;font-size:11px;font-weight:800;padding-bottom:6px;color:#526580">2. SQUADS</span></div></div>
       <p>One stage per tab, at most two. The strip is absent when the second stage cannot exist, and a tab that appears never discards what was entered in it.</p>
-      <button class="copybtn" data-id="widget.underlinetabs">COPY ID</button>
+      <button class="copybtn" data-id="widget.underlinetabs.stage">COPY ID</button>
     </div>
     <div class="card" data-tags="overstrip over strip scroll glide fade undo silent frozen">
       <h3>OverStrip</h3><div class="id">widget.overstrip</div><div class="ref">lib/screens/scoreboard.dart</div>
@@ -490,6 +508,17 @@
       <div class="mock"><div class="m-sheet"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:12px">OPENERS + BOWLER · EAGLES XI</b><span style="font-size:10px;font-weight:900">2/3</span></div><div style="display:flex;gap:6px;margin-top:8px"><div style="flex:1;border:1.5px solid var(--carbon);background:var(--carbon);color:#fff;border-radius:8px;padding:6px"><div style="font-size:8px;font-weight:900;letter-spacing:1px">NON-STRIKER</div><div style="font-size:11px;font-weight:800">Vikram</div></div><div style="flex:1;border:1.5px solid #000;border-radius:8px;padding:6px"><div style="font-size:8px;font-weight:900;letter-spacing:1px;color:var(--muted)">BOWLER</div><div style="font-size:10px;font-weight:800;color:var(--muted)">TAP TO PICK</div></div></div><div style="height:8px"></div><div class="m-row sel">Deepak <span>○</span></div><div class="m-row">Ravi <span>○</span></div><div style="height:8px"></div><div style="display:flex;gap:6px"><div class="m-rectbtn sec" style="flex:1">CLEAR ALL</div><div class="m-rectbtn" style="flex:1">PICK ALL THREE</div></div></div></div>
       <p>Striker + non-striker + bowler as three slots over one searchable name list. A picked name appears in its slot and leaves the pool — never twice, never locked. Tapping a filled slot takes the answer back; a pick auto-advances and clears the search. Names only, no role tags.</p>
       <button class="copybtn" data-id="sheet.openers">COPY ID</button>
+    </div>
+    <div class="card" data-tags="add player sheet create name batting bowling role slab club roster new">
+      <h3>Add player sheet</h3><div class="id">sheet.addplayer</div><div class="ref">lib/screens/club.dart · showAddPlayerSheet</div>
+      <div class="mock"><div class="m-sheet"><b style="font-size:12px">ADD PLAYER</b><div class="m-sub">Saved to the club roster and this XI.</div>
+        <div class="m-flabel">NAME</div><div class="m-field">Ravi Kumar</div>
+        <div class="m-flabel">BATTING</div><div class="m-slabs"><span class="m-slab on">Right-hand bat</span><span class="m-slab">Left-hand bat</span></div>
+        <div class="m-flabel">BOWLING</div><div class="m-slabs"><span class="m-slab">None</span><span class="m-slab on">Off spin</span><span class="m-slab">Fast</span></div>
+        <div class="m-flabel">ROLE</div><div class="m-slabs"><span class="m-slab">Batter</span><span class="m-slab on">All-rounder</span><span class="m-slab">Bowler</span></div>
+        <div style="height:8px"></div><div class="m-rectbtn">ADD PLAYER</div></div></div>
+      <p>Name + a two-up batting <code>ChoiceSlab</code> pair + a bowling <code>Wrap</code> of slabs + a role <code>Wrap</code> of slabs + one full-width ADD PLAYER key. No chip does a slider's job here and no dropdown is needed: the answer is one tap. A blank name is an inline field error; a name already in the club closes this sheet and opens the clash sheet (rename / delete that player) instead of refusing. Used from the club roster and from the setup draft, so a player created mid-pick is a real club player.</p>
+      <button class="copybtn" data-id="sheet.addplayer">COPY ID</button>
     </div>
     <div class="card" data-tags="strip edit openers bowler before first ball over strip tail">
       <h3>Strip EDIT key (before ball one)</h3><div class="id">scoring.strip.edit</div><div class="ref">lib/screens/scoring.dart · replaces the 0r • 0w › tail</div>

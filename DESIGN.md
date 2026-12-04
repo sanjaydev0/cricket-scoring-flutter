@@ -282,7 +282,8 @@ shadows vanish in direct sunlight and cost GPU overdraw for nothing.
 Rectangular and decisive.
 
 - **Controls, buttons, inputs, slots:** 8px (`radiusSm`).
-- **Segmented innings switcher, tiles, chips:** 12px (`radiusMd`).
+- **Bento tiles, chips and the innings band:** 12px (`radiusMd`); slabs and
+  keys are 8px, below.
 - **Cards, sheets and sheet sections:** 18px (`radiusLg`).
 - **Keypad:** the preset's own radius, 6–14px, so an arcade preset can read as
   CRT or cabinet hardware.
@@ -316,17 +317,40 @@ instrument. Rounded corners here are 8–18px, never 999.
 - **Tile:** `surface` fill, 1.5px `surfaceOutline`, `radiusMd`, 12dp padding,
   10px `w700` tracked `ink70` label above the control. Two tiles may sit side by
   side. Inside a `soft` panel a tile drops to `surface` fill and a 1px rule.
-- **Stepper:** two 44dp rectangular keys (`radiusSm`, `surfaceContainerHighest`)
-  flanking the value in `w900` 28px `tabularFigures`, inside a `BentoTile`. A
-  key at its bound is `lockedFill`/`lockedInk` with no tap. Never a circular
+- **Stepper:** a wheel inside a `BentoTile`. Two 44dp rect keys (`radiusSm`,
+  `surfaceContainerHighest`, a 20px glyph) flank a `w900` 28px `tabularFigures`
+  value. A key at its bound is `lockedFill`/`lockedInk` with no tap, so a dead
+  key is still legible. The value itself is a drag surface: vertical travel of
+  18dp is one step, so a single pull crosses several, and the stepper mirrors
+  the live value locally because a parent cannot rebuild between steps. The
+  keys repeat at 110ms on long-press and stop at the bound. Never a circular
   `IconButton`: a pastel circle next to a hard frame reads as stock Material.
-- **Rule chip:** two- or three-state, min height 48dp, 8px radius. **Active** =
-  solid `primaryFill` with `onPrimaryFill`. **Inactive** = `surface` with a
-  1.5px `surfaceOutline` and `onSurface` ink. The chip always shows its state in
-  words (`ON` / `OFF`, `+1` / `+0`, `ONE` / `NONE`), never by colour alone. A
-  chip may cycle through three values (`+0` → `+1` → `+2`) rather than opening a
-  picker. A setting that outlives the match carries a `PHONE` micro-tag under
-  its label so it is not mistaken for a match rule.
+- **Rule chip:** two-state, min height 48dp, 8px radius. **Active** = solid
+  `primaryFill` with `onPrimaryFill`. **Inactive** = `surface` with a 1.5px
+  `surfaceOutline` and `onSurface` ink. A tap toggles between the two legal
+  values (`+0`/`+1`, `ON`/`OFF`, `ONE`/`NONE`) — never cycling through a third.
+  The chip always writes its state out beside the label, and may carry one hint
+  line under the label explaining the rule; the hint never replaces the state.
+  A setting that outlives the match carries a `PHONE` micro-tag so it is not
+  mistaken for a match rule. `RuleChipRow` stretches a row of chips to equal
+  height, so setup and the mid-match sheet cannot drift into two shapes.
+
+### Choice slabs — `ChoiceSlab`
+
+The selector for a value that is not a person and not a rule:
+
+- **Shape:** 8px rect (`radiusSm`), min 44dp tall, 12/8 padding, single line
+  with ellipsis. `expand` fills its grid cell and centres the label.
+- **Selected:** `primaryFill` + `onPrimaryFill` ink, `Semantics.selected`.
+- **Unselected:** `surface` + 1.5px `surfaceOutline`, `onSurface` ink.
+- Optional 12dp swatch dot (style presets only) and optional sample face for a
+  score font, so a picker shows the thing it picks.
+- Two sit 2-up for a pair of answers (batting hand); a `Wrap` holds a longer
+  set (bowling, role) and wraps between slabs rather than truncating them.
+
+**The law:** a slab picks a value, a row picks a person, a chip states a rule.
+Stock `ChoiceChip`, `SegmentedButton` and `DropdownButton` are banned in the
+screen layer — a pill is a soft promise, and this app is a hard instrument.
 
 ### Cards and containers — `RectCard`
 
@@ -373,6 +397,11 @@ keyboard never covers the field or its confirm button.
   (`playerAppearances`, then name). Selection is never a sort key: a tap must
   not reorder the list under the thumb. A picked block may pin above the rest
   (opaque `surface`, 1.5px bottom rule, no shadow) while it fits the viewport.
+- **`AssignTeamBtn`** is the one key that moves a person: 44dp rect,
+  `radiusSm`, solid team fill with white w900 10.5px ink, label from
+  `teamTag()` (`+BLUE`, `+RED`, `BOTH`). Disabled = `lockedFill` +
+  `lockedInk` + a 1.5px `surfaceOutline`, never a faded team colour. It is the
+  `+TEAM` key in the bench pool and the same key in the squad draft.
 
 ### Navigation
 
@@ -474,6 +503,21 @@ bye cyan > dot carbon > runs by cyan depth.
    visible. Rule edits stay pending behind an `UNSAVED` badge and a save prompt
    on every exit path — including the ✕, CANCEL and system back. Squad ticks
    commit immediately (each is its own undo snapshot).
+
+`sheet.addplayer` (new player) — one field, three slabs, one key:
+
+1. A `Name` field (persistent label, keyboard inset padded), autofocused.
+2. `Batting`: a two-up `ChoiceSlab` pair — right-hand / left-hand. The pair is
+   the whole answer, so neither option is hidden behind a picker.
+3. `Bowling`: one `Wrap` of `ChoiceSlab`s, one per available style.
+4. `Role`: a second `Wrap` of `ChoiceSlab`s.
+5. One full-width `ADD PLAYER` key. A blank name is an inline field error; a
+   name already in the club closes this sheet and opens the clash sheet — that
+   player offered for `RENAME THAT PLAYER` / `DELETE THAT PLAYER` — rather than
+   refusing with nothing to do about it.
+
+The club roster and the setup squad picker both open this sheet, so a player
+created mid-draft is a real club player.
 
 `sheet.openers` (innings start) — three answers, one list:
 
@@ -640,13 +684,19 @@ suggestion. It fails on:
 - text dimming via `withValues(alpha: 0.4x)` / `0.45`;
 - bare `#22C55E` / `#F59E0B` as a colour in `lib/screens`;
 - stock Material chrome (`Card(`, `ListTile(`, `SwitchListTile(`, `ExpansionTile(`,
-  `FilledButton(`, `ElevatedButton(`, `OutlinedButton(`, `TextButton(`) in the
-  screen layer — `scoreboard.dart` and `scoring.dart` are allowlisted because the
-  hero tile and the keypad are the arcade surface, and `widgets.dart` is the kit
-  itself;
+  `FilledButton(`, `ElevatedButton(`, `OutlinedButton(`, `TextButton(`,
+  `ChoiceChip(`, `FilterChip(`, `SegmentedButton(`, `DropdownButton(`,
+  `DropdownButtonFormField(`) in the screen layer — `scoreboard.dart` and
+  `scoring.dart` are allowlisted because the hero tile and the keypad are the
+  arcade surface, and `widgets.dart` is the kit itself;
 - `StylePreset` read anywhere but `scoreboard.dart`, the keypad, and the
   `StylePreset.of` / `StylePreset.ids` swatches in `home.dart` and `sheets.dart`;
-- a `design-system/` directory reappearing.
+- a `design-system/` directory reappearing;
+- a retired claim still standing in `APP.md`, `DESIGN.md`,
+  `docs/ui-inventory.html`, `.impeccable/design.json` or `tool/release.sh` —
+  an old third rule value, the segmented innings switcher, live rooms —
+  because the inventory is read as the spec. `W+n` run-out badges are legal
+  and are not matched.
 
 `tool/check-ux.sh` enforces single-line labels (`overflow: ellipsis`) so no
 button wraps. `tool/ui-inventory.sh` verifies that every `file:line` reference in

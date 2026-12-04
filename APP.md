@@ -1,6 +1,6 @@
 # CricScore — App Anchor
 
-Version: 2.32.2
+Version: 2.33.0
 
 > **How to read this:** this file is the memory of what CricScore *is*.
 > Read it before touching scoring, persistence, sound, or screens.
@@ -23,61 +23,65 @@ server, no network permission.
 - Overs roll at 6 legal balls; the completed over stays visible until the
   next ball (deferred rollover).
 - Extras never consume a legal ball. Run-outs with runs record as `W+n`.
-  Wicket-grid "WICKET" records as Bowled ("b Ravi" on the card); run-out is
-  two sheets when tracked, one `W+n` tap when not, scored only after a pick
-  (skipped on last ball / last wicket / chase won).
-- Free hit protects all dismissals except run-out; consumed on the next
-  legal delivery. Bowler changes go through `MatchStore.setBowler`
-  (no consecutive overs).
-- Innings start is three answers committed together: `MatchStore.startInnings`
-  seats the pair and the bowler in ONE undo snapshot, so a mistap costs one
-  UNDO. A picked name leaves the pool — never listed twice, never listed
-  locked. Re-picking before ball one is a correction (the replaced cards are
-  un-seated); after a ball it is refused, and mid-innings changes stay in
-  PLAYERS.
+  WICKET records as Bowled ("b Ravi"); run-out is two sheets when tracked,
+  one `W+n` tap when not, scored only after a pick.
+- Gully rules are binary: a rule is 0 or +1, never +2, and never cycles
+  through values.
+- Free hit protects all dismissals except run-out, consumed on the next
+  legal ball. `MatchStore.setBowler` enforces no consecutive overs.
+- Innings start is three answers in ONE snapshot: `startInnings` seats the
+  pair and the bowler, so a mistap costs one UNDO. A picked name leaves the
+  pool; re-picking before ball one is a correction, after it refused, and
+  mid-innings changes stay in PLAYERS.
 - UI never mutates state — screens call `MatchStore` only. The store never
   imports widgets (except `services.dart` for haptics).
 
 ## Screens (routes in `lib/main.dart`)
 
-- `/` Home: Start / **Rematch** (session-first, archive-fallback) / Resume / Archives,
-  settings (sound, haptics, dark mode, ask-fielder, **battery saver**), data backup.
-- `/setup`: two tabs. **1. FORMAT & RULES** is the shape of the match — 2-up
-  team fields, a batting-first slab pair, OVERS / PLAYERS bento steppers, six
-  rule chips (wide/no-ball cycle 0/1/2, `ADV EXTRAS` is a phone setting tagged
-  `PHONE`), and the common-player row when double-side is on. **2. SQUADS** is
-  the picker — team slabs, pinned search + add, a both-squads ledger, the
-  picked XI pinned while it fits, then the pool by appearances (a tap never
-  reorders it; a player in the other XI is hidden; at cap the pool is hidden
-  and one line reads `XI FULL · n OF n`). Picked rows
-  are a team-colour spine plus a radio, never a plate. `TRACK STATS` in the
-  AppBar turns tab 2 on; off, the footer starts the match.
-- `/scoring` → mid-match config sheet (bento): OVERS / PLAYERS tiles, five
-  rule chips, both XIs as side-by-side columns, one bench pool with `+TEAM`
-  assignment and `＋ NEW` (create → club → bench), then DECLARE WINNER and
-  ABANDON. Rules stay pending (UNSAVED badge, SAVE/discard prompt on exit,
-  no drag-dismiss); squad ticks commit immediately.
-- `/scoring`: keypad, undo, extras, over strip, hero scoreboard.
+- `/` Home: Start / **Rematch** (session-first, archive-fallback) / Resume /
+  Archives, settings (sound, haptics, dark mode, ask-fielder, **battery
+  saver**), data backup.
+- `/setup`: two tabs. **1. FORMAT & RULES** — 2-up team fields, a
+  batting-first slab pair, OVERS / PLAYERS bento steppers, six rule chips
+  (wide/no-ball toggle `+0`/`+1` with a hint line; `ADV EXTRAS` tagged
+  `PHONE`), the common-player row when double-side is on. **2. SQUADS** — a
+  dual-team draft: `⇄` swaps a player across, `✕` drops him to the bench,
+  and the strip under the board names the last move beside `UNDO`, so a
+  mistap is fixed where it happened. Picked rows are a team-colour spine
+  plus a radio, never a plate; the XI caps at PLAYERS/SIDE, the other XI's
+  names hide, and at cap the pool reads `XI FULL · n OF n`. `TRACK STATS` in
+  the AppBar turns tab 2 on; off, the footer starts the match.
+- `/scoring`: hero scoreboard, over strip, a live crease strip (striker /
+  non-striker / bowler; tap any row to change it), the keypad, and one
+  four-key utility dock — PLAYERS / UNDO / EXTRAS / CONFIG. `CONFIG` opens
+  the mid-match sheet: steppers, rule chips, both XIs, one bench pool with
+  `+TEAM` and `＋ NEW`, DECLARE WINNER, ABANDON. Rule edits stay pending
+  behind UNSAVED; squad ticks commit at once.
 - `/break` / `/result`: 10-second handoff with NEXT; awards, WhatsApp share,
   REMATCH + HOME / NEW MATCH.
 - `/history`: archives → `ArchiveDetail` (one innings at a time + SUMMARY).
-- Scorecard (`MatchDetail`, on live, break, result, archive): the team band
-  switches innings and states each score once; only players who batted or
-  bowled get rows, the rest are one `Yet to bat:` line; Extras → Total with
-  CRR; fall of wickets derived from the balls; flat, never a card in a card.
-- `/club`: profiles (local PIN), clubs, roster, career figures.
+- Scorecard (`MatchDetail`, on live, break, result, archive): the innings
+  band switches innings and states each score once; only players who batted
+  or bowled get rows, the rest are one `Yet to bat:` line; Extras → Total
+  with CRR; fall of wickets derived from the balls; the over-by-over
+  shortcut is the kit's `BALLS` key, not a Material text button.
+- `/club`: profiles (local PIN), clubs, roster with career figures. Search
+  sits above two full-width keys, `+ ADD PLAYER` and `BULK ADD`, and the
+  roster itself is on the first paint. Creation opens in a sheet, and a
+  name clash offers the existing player (rename / delete that player)
+  instead of a dead end.
 - Every screen outside the score surface is built from one chrome kit in
   `lib/screens/widgets.dart`: `RectAppBar`, `RectCard` (plain or inverted),
   `SectionBand`, `FieldLabel`, `SettingsRow` + `RectToggle`, `RectField`,
   `SheetHeader`, `UnderlineTabs`, `DetailRow`, `PlayerRow`, `RectBtn`,
-  `BentoTile` + `BentoStepper`, `RuleChip`.
+  `RaisedPlate`, `BentoTile` + `BentoStepper`, `RuleChip` + `RuleChipRow`,
+  `ChoiceSlab`, `AssignTeamBtn`.
 
 ## Data keys (`shared_preferences`, source of truth)
 
-`cricket_active_match_v4` (live match), `cricket_sheets_v1` (live sheets),
-`cricket_history_vault_v4` (archives as `{match, sheets, savedAt}`),
+`cricket_active_match_v4`, `cricket_sheets_v1`, `cricket_history_vault_v4`,
 `cricket_roster_v1`, `cricket_clubs_v1`, `cricket_profiles_v1`,
-`cricket_battery_saver` (setting). Backup copies every `cricket_*` key;
+`cricket_battery_saver`. A backup copies every `cricket_*` key;
 `userDataKeys` decides whether a snapshot is worth restoring.
 
 ## Battery discipline
@@ -88,39 +92,31 @@ server, no network permission.
 - SoLoud lazy-boots on first sound; sound-OFF never inits; `suspend()` on
   app pause stops voices.
 - Battery Saver (Home toggle, default OFF): celebrations forced `off`,
-  silent backup only when forced. Brightness and animation primitives
-  (`Transform`/`Opacity`) never change — glare-first wins.
+  silent backup only when forced. Brightness and animation primitives never
+  change — glare-first wins.
 
 ## Active decisions
 
-- **No live rooms.** The entire sync layer (viewer, room codes, Supabase
-  backend, share button, INTERNET permission) was removed. Do not
-  re-add network code without a new design review.
-- **Archives keep sheets.** A tracked match must archive with its sheets.
-  Deleting one archive must never strip another's cards.
-- **Design rules live in `DESIGN.md`.** Read it before any UI change: it is
-  written in theme roles (`context.tokens.*`), not hex, and the component ID
-  index is `docs/ui-inventory.html`.
-- **A preset owns the score surface only.** `StylePreset` may set the hero tile,
-  the keypad keys and the two style swatches; nothing else reads one, so Game Boy
-  cannot turn the roster green.
+- **No live rooms.** The sync layer (viewer, room codes, Supabase, share
+  button, INTERNET permission) was removed in 2.27.0. Do not re-add network
+  code without a new design review.
+- **Archives keep sheets.** A tracked match archives with its cards;
+  deleting one archive never strips another's.
+- **Design rules live in `DESIGN.md`** — theme roles (`context.tokens.*`),
+  not hex; the component index is `docs/ui-inventory.html`.
+- **A preset owns the score surface only.** `StylePreset` may set the hero
+  tile, the keypad keys and the two style swatches; nothing else reads one.
 - **One chrome kit.** `tool/check-master.sh` fails on stock Material chrome
-  (`Card`, `ListTile`, `TextButton`, …) in `lib/screens` — `scoreboard.dart` and
-  `scoring.dart` are allowlisted, the hero and keypad are the arcade surface —
-  on a `StylePreset` leak, on ink dimmed by alpha, on bare bright green/amber, on
-  a role named in `DESIGN.md` but missing from `app_tokens.dart`, and on a
-  returning `design-system/` tree.
+  in `lib/screens` — `ChoiceChip`, `SegmentedButton`, `DropdownButton`,
+  `Card`, `ListTile`, `TextButton` and kin; `ChoiceSlab` is the selector
+  and `PlayerRow` the person picker — on a `StylePreset` leak, ink dimmed by
+  alpha, bare bright green/amber, a role named in `DESIGN.md` but missing
+  from `app_tokens.dart`, a returning `design-system/` tree, or a retired
+  claim left in the docs. `scoreboard.dart` and `scoring.dart` are
+  allowlisted: the hero and keypad are the arcade surface.
 
 ## Commands
 
-```bash
-export PATH="$HOME/flutter/bin:$PATH"
-flutter analyze --no-pub      # must be clean
-flutter test --no-pub         # unit/widget tests
-bash tool/check-master.sh     # anchor word count + version match
-./tool/release.sh VER "notes" # versioned universal APK + tag + install
-./tool/fast-install.sh [serial] # arm64 dev install only
-```
-
-Keep this file under 1,000 words. Update the relevant section and bump
-`pubspec.yaml` in the same commit as any feature change.
+Dev loop and release live in `AGENTS.md`; `./tool/release.sh VER "notes"`
+runs analyze, tests, these checks, then the APK. Keep this file under 1,000
+words and bump `pubspec.yaml` with any feature change.

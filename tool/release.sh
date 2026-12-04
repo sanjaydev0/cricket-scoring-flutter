@@ -5,10 +5,9 @@
 #
 # Order matters. The pre-flight gate exists because release-only faults are
 # invisible in debug:
-#   - Flutter adds android.permission.INTERNET to the debug and profile
-#     manifests ONLY. A release APK with no INTERNET cannot open a socket, so
-#     live sharing fails with "Failed host lookup ... errno = 7" while
-#     `flutter run` works. That shipped through v2.2-v2.7.
+#   - An offline build must carry no INTERNET permission and no backend
+#     reference. `flutter run` hides both, so a debug-clean tree can still ship
+#     a network call.
 #   - `--dart-define` values are substituted at compile time. Forget them and
 #     the build silently has no backend.
 # Both are cheap to assert here and impossible to notice later.
@@ -143,5 +142,4 @@ cat <<'EOF'
 Next, on the phone — these cannot be checked on desktop:
   * sounds: rapid 4-4-6-W-6, and the boundary/wicket clips are distinct
   * haptics: power saving OFF, vibration intensity above 0
-  * live sharing: share a code, open it on a second phone
 EOF

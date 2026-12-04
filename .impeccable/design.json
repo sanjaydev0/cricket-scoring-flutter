@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-12T00:00:00Z",
+  "generatedAt": "2026-12-04T00:00:00Z",
   "title": "Design System: CricScore",
   "source": "DESIGN.md + lib/core/theme/app_tokens.dart",
   "extensions": {
@@ -285,7 +285,7 @@
       "name": "Bento Tile",
       "kind": "custom",
       "refersTo": "card",
-      "description": "Compact state-first control tile: 10px w700 tracked label in ink70, control beneath. Two sit side by side and stack below 360dp. Steppers are two 44dp rectangular keys flanking a w900 28px tabular numeral, never a circular IconButton.",
+      "description": "Compact state-first control tile: 10px w700 tracked label in ink70, control beneath. Two sit side by side and stack below 360dp. Steppers are a wheel: two 44dp rect keys (lockedFill at the bound, no tap) around a w900 28px tabular numeral, and the numeral itself is a drag surface - 18dp of vertical travel is one step, so one pull crosses several, with the live value mirrored locally and per-step haptics. Never a circular IconButton.",
       "html": "<div class=\"ds-tile\"><span class=\"ds-tile-label\">OVERS</span><div class=\"ds-tile-step\"><span class=\"ds-tile-key\">&minus;</span><span class=\"ds-tile-value\">6</span><span class=\"ds-tile-key\">+</span></div></div>",
       "css": ".ds-tile { background:var(--surface,#fff); border:1.5px solid var(--surface-outline,#16202C); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:6px; } .ds-tile-label { font-family:Inter,system-ui,sans-serif; font-size:10px; font-weight:700; letter-spacing:1.2px; color:var(--ink-70,#526580); } .ds-tile-step { display:flex; align-items:center; justify-content:space-between; } .ds-tile-key { width:44px; height:44px; border-radius:8px; background:var(--surface-container-highest,#E3E8EF); display:grid; place-items:center; font-weight:900; } .ds-tile-value { font-family:Inter,system-ui,sans-serif; font-size:28px; font-weight:900; font-variant-numeric:tabular-nums; color:var(--on-surface,#111822); }"
     },
@@ -293,9 +293,17 @@
       "name": "Rule Chip",
       "kind": "custom",
       "refersTo": "chip",
-      "description": "Two- or three-state rule chip. Active is a saturated primaryFill (never near-black); inactive is a surface fill with a 1.5px surfaceOutline. The state is always written out, and a chip may cycle through three values. A setting that outlives the match carries a PHONE micro-tag.",
+      "description": "Two-state rule chip. A tap toggles between the two legal values (+0/+1, ON/OFF, ONE/NONE) and never cycles through a third. Active is a solid primaryFill with onPrimaryFill; inactive is a surface fill with a 1.5px surfaceOutline and onSurface ink. The state is always written out beside the label, and one hint line under the label may explain the rule - the hint never replaces the state. A setting that outlives the match carries a PHONE micro-tag.",
       "html": "<span class=\"ds-chip ds-chip--on\">FREE HIT ON</span><span class=\"ds-chip\">WIDE PENALTY +0</span><span class=\"ds-chip\">ADV EXTRAS<br><small>PHONE</small> OFF</span>",
       "css": ".ds-chip { display:inline-flex; align-items:center; justify-content:space-between; gap:6px; min-height:48px; padding:6px 10px; border:1.5px solid var(--surface-outline,#16202C); border-radius:8px; background:var(--surface,#fff); color:var(--on-surface,#111822); font-family:Inter,system-ui,sans-serif; font-size:9px; font-weight:900; letter-spacing:.8px; } .ds-chip--on { background:var(--primary-fill,#101A26); border-color:var(--primary-fill,#101A26); color:var(--on-primary-fill,#fff); }"
+    },
+    {
+      "name": "Choice Slab",
+      "kind": "custom",
+      "refersTo": "button",
+      "description": "The selector for a value that is not a person and not a rule. 8px rect (radiusSm), 44dp min, single line with ellipsis; expand fills its grid cell and centres the label. Selected = primaryFill with onPrimaryFill ink and Semantics.selected; unselected = surface with a 1.5px surfaceOutline and onSurface ink. Optional 12dp swatch dot for a style preset and optional sample face for a score font. Two sit 2-up for a pair of answers, a Wrap holds a longer set. The law: a slab picks a value, a row picks a person, a chip states a rule - and stock ChoiceChip, SegmentedButton and DropdownButton are banned in the screen layer.",
+      "html": "<div class=\"ds-slabs\"><span class=\"ds-slab ds-slab--on\"><span class=\"ds-swatch\"></span>UMPIRE PRO</span><span class=\"ds-slab\">SOLAR FLARE</span></div><div class=\"ds-slabs\"><span class=\"ds-slab\">Right-hand bat</span><span class=\"ds-slab ds-slab--on\">Left-hand bat</span></div>",
+      "css": ".ds-slabs { display:flex; gap:8px; margin-bottom:8px; } .ds-slab { flex:1; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:8px 12px; border:1.5px solid var(--surface-outline,#16202C); border-radius:8px; background:var(--surface,#fff); color:var(--on-surface,#111822); font-family:Inter,system-ui,sans-serif; font-size:13px; font-weight:800; line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; } .ds-slab--on { background:var(--primary-fill,#101A26); border-color:var(--primary-fill,#101A26); color:var(--on-primary-fill,#fff); } .ds-swatch { width:12px; height:12px; border-radius:50%; background:#1D4ED8; border:1px solid var(--border-row,#DCE2EA); }"
     },
     {
       "name": "Ball Badge",
