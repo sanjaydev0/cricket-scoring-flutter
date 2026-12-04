@@ -465,38 +465,45 @@ class _SetupScreenState extends State<SetupScreen> {
             padding: const EdgeInsets.all(12),
             child: Column(
               children: [
-                _chipRow([
+                RuleChipRow([
                   RuleChip(
                     label: 'Wide penalty',
+                    hint: r.widePenalty > 0
+                        ? '+1 run · re-bowl'
+                        : '0 runs · re-bowl',
                     value: '+${r.widePenalty}',
                     active: r.widePenalty > 0,
+                    // Binary by law: a wide is either a penalty run or it is
+                    // not. The old 0→1→2 cycle invented a +2 the game does not
+                    // have and cost two taps to undo.
                     onTap: () => setState(
-                      () => r.widePenalty = r.widePenalty >= 2
-                          ? 0
-                          : r.widePenalty + 1,
+                      () => r.widePenalty = r.widePenalty > 0 ? 0 : 1,
                     ),
                   ),
                   RuleChip(
                     label: 'No-ball penalty',
+                    hint: r.noBallPenalty > 0
+                        ? '+1 run · free hit'
+                        : '0 runs · free hit',
                     value: '+${r.noBallPenalty}',
                     active: r.noBallPenalty > 0,
                     onTap: () => setState(
-                      () => r.noBallPenalty = r.noBallPenalty >= 2
-                          ? 0
-                          : r.noBallPenalty + 1,
+                      () => r.noBallPenalty = r.noBallPenalty > 0 ? 0 : 1,
                     ),
                   ),
                 ]),
                 const SizedBox(height: 8),
-                _chipRow([
+                RuleChipRow([
                   RuleChip(
                     label: 'Free hit',
+                    hint: 'No-ball cannot be caught out',
                     value: r.freeHit ? 'ON' : 'OFF',
                     active: r.freeHit,
                     onTap: () => setState(() => r.freeHit = !r.freeHit),
                   ),
                   RuleChip(
                     label: 'Last man',
+                    hint: 'One batter bats on alone',
                     value: r.lastManStanding ? 'ON' : 'OFF',
                     active: r.lastManStanding,
                     onTap: () =>
@@ -504,12 +511,13 @@ class _SetupScreenState extends State<SetupScreen> {
                   ),
                 ]),
                 const SizedBox(height: 8),
-                _chipRow([
+                RuleChipRow([
                   RuleChip(
                     label: 'Adv extras',
                     // A phone setting, not a match rule: it survives into the
                     // next match while its neighbours reset.
                     tag: 'phone',
+                    hint: 'Bye / leg-bye on the EXTRAS key',
                     value: store.advancedExtras ? 'ON' : 'OFF',
                     active: store.advancedExtras,
                     onTap: () => setState(
@@ -518,6 +526,7 @@ class _SetupScreenState extends State<SetupScreen> {
                   ),
                   RuleChip(
                     label: 'Double-side',
+                    hint: 'One player turns out for both',
                     value: cfg.commonPlayers > 0 ? '+1' : 'NONE',
                     active: cfg.commonPlayers > 0,
                     onTap: () => _setCommon(cfg.commonPlayers > 0 ? 0 : 1),
@@ -534,18 +543,6 @@ class _SetupScreenState extends State<SetupScreen> {
       ),
     );
   }
-
-  Widget _chipRow(List<Widget> chips) => IntrinsicHeight(
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (var i = 0; i < chips.length; i++) ...[
-          if (i > 0) const SizedBox(width: 8),
-          Expanded(child: chips[i]),
-        ],
-      ],
-    ),
-  );
 
   /// Double-side keeps its exact side effect: +1 buys a slot, NONE gives it
   /// back and drops the shared pick from both squads.

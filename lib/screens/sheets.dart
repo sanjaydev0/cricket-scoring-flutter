@@ -449,48 +449,54 @@ void showSettingsSheet(BuildContext context, MatchStore store) {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    RuleChip(
-                      fillWidth: false,
-                      label: 'DOUBLE',
-                      value: common > 0 ? 'ONE' : 'NONE',
-                      active: common > 0,
-                      onTap: () =>
-                          setSheet(() => setCommon(common > 0 ? 0 : 1)),
-                    ),
-                    RuleChip(
-                      fillWidth: false,
-                      label: 'WIDE',
-                      value: wide > 0 ? '+1' : '+0',
-                      active: wide > 0,
-                      onTap: () => setSheet(() => wide = wide > 0 ? 0 : 1),
-                    ),
-                    RuleChip(
-                      fillWidth: false,
-                      label: 'NO-BALL',
-                      value: noball > 0 ? '+1' : '+0',
-                      active: noball > 0,
-                      onTap: () => setSheet(() => noball = noball > 0 ? 0 : 1),
-                    ),
-                    RuleChip(
-                      fillWidth: false,
-                      label: 'FREE HIT',
-                      value: freeHit ? 'ON' : 'OFF',
-                      active: freeHit,
-                      onTap: () => setSheet(() => freeHit = !freeHit),
-                    ),
-                    RuleChip(
-                      fillWidth: false,
-                      label: 'LAST MAN',
-                      value: lms ? 'ON' : 'OFF',
-                      active: lms,
-                      onTap: () => setSheet(() => lms = !lms),
-                    ),
-                  ],
-                ),
+                RuleChipRow([
+                  RuleChip(
+                    label: 'DOUBLE',
+                    hint: common > 0
+                        ? 'One player, both XIs'
+                        : 'No shared player',
+                    value: common > 0 ? 'ONE' : 'NONE',
+                    active: common > 0,
+                    onTap: () => setSheet(() => setCommon(common > 0 ? 0 : 1)),
+                  ),
+                  RuleChip(
+                    label: 'WIDE',
+                    hint: wide > 0 ? '+1 run · re-bowl' : '0 runs · re-bowl',
+                    value: wide > 0 ? '+1' : '+0',
+                    active: wide > 0,
+                    onTap: () => setSheet(() => wide = wide > 0 ? 0 : 1),
+                  ),
+                ]),
+                const SizedBox(height: 8),
+                RuleChipRow([
+                  RuleChip(
+                    label: 'NO-BALL',
+                    hint: noball > 0
+                        ? '+1 run · free hit'
+                        : '0 runs · free hit',
+                    value: noball > 0 ? '+1' : '+0',
+                    active: noball > 0,
+                    onTap: () =>
+                        setSheet(() => noball = noball > 0 ? 0 : 1),
+                  ),
+                  RuleChip(
+                    label: 'FREE HIT',
+                    hint: 'No-ball cannot be caught out',
+                    value: freeHit ? 'ON' : 'OFF',
+                    active: freeHit,
+                    onTap: () => setSheet(() => freeHit = !freeHit),
+                  ),
+                ]),
+                const SizedBox(height: 8),
+                RuleChipRow([
+                  RuleChip(
+                    label: 'LAST MAN',
+                    hint: 'One batter bats on alone',
+                    value: lms ? 'ON' : 'OFF',
+                    active: lms,
+                    onTap: () => setSheet(() => lms = !lms),
+                  ),
+                ]),
                 const SizedBox(height: 16),
                 if (store.tracking) ...[
                   _squadHeader(context),

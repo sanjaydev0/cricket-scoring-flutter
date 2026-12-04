@@ -183,6 +183,43 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('wide and no-ball penalties are 0 or +1, never +2', (
+    tester,
+  ) async {
+    final s = fixture();
+    await phone(tester, SetupScreen(s));
+    // ensureVisible centres the chip in the viewport; scrollUntilVisible alone
+    // can park it half-under the footer, where a tap misses.
+    await tester.ensureVisible(find.text('WIDE PENALTY'));
+    await tester.pumpAndSettle();
+
+    RuleChip chip(String label) => tester
+        .widgetList<RuleChip>(find.byType(RuleChip))
+        .firstWhere((c) => c.label.toLowerCase() == label.toLowerCase());
+
+    expect(chip('Wide penalty').value, '+1');
+    expect(chip('No-ball penalty').value, '+0');
+
+    await tester.tap(find.text('WIDE PENALTY'));
+    await tester.pumpAndSettle();
+    expect(chip('Wide penalty').value, '+0', reason: 'one tap clears it');
+
+    await tester.tap(find.text('WIDE PENALTY'));
+    await tester.pumpAndSettle();
+    expect(chip('Wide penalty').value, '+1', reason: 'and one tap restores it');
+    expect(find.text('+2'), findsNothing, reason: 'the game has no +2 wide');
+
+    // The no-ball key behaves the same way, from the other starting value.
+    await tester.tap(find.text('NO-BALL PENALTY'));
+    await tester.pumpAndSettle();
+    expect(chip('No-ball penalty').value, '+1');
+    await tester.tap(find.text('NO-BALL PENALTY'));
+    await tester.pumpAndSettle();
+    expect(chip('No-ball penalty').value, '+0');
+    expect(find.text('+2'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the squad pool leads with the most-played players', (
     tester,
   ) async {

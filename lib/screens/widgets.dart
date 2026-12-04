@@ -592,6 +592,10 @@ class RuleChip extends StatelessWidget {
   /// True inside a grid cell (label takes the spare width and ellipses).
   /// False inside a `Wrap`, where the chip sizes to its own text.
   final bool fillWidth;
+
+  /// One short line under the label saying what the rule does. Never the only
+  /// explanation of the state — the value beside it already says `+1` / `OFF`.
+  final String? hint;
   const RuleChip({
     required this.label,
     required this.value,
@@ -599,6 +603,7 @@ class RuleChip extends StatelessWidget {
     required this.onTap,
     this.compact = false,
     this.tag,
+    this.hint,
     this.fillWidth = true,
     super.key,
   });
@@ -632,6 +637,18 @@ class RuleChip extends StatelessWidget {
               fontSize: 7.5,
               fontWeight: FontWeight.w900,
               letterSpacing: 1,
+              color: quiet,
+            ),
+          ),
+        if (hint != null)
+          Text(
+            hint!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 8.5,
+              fontWeight: FontWeight.w600,
+              height: 1.25,
               color: quiet,
             ),
           ),
@@ -679,6 +696,30 @@ class RuleChip extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One row of rule chips, stretched to equal height.
+///
+/// Setup and the mid-match config render the same rule grid, so the two screens
+/// cannot drift into two different shapes for the same six switches. Under
+/// 360dp the caller stacks the rows instead of squeezing two keys and a value
+/// into 140dp.
+class RuleChipRow extends StatelessWidget {
+  final List<Widget> chips;
+  const RuleChipRow(this.chips, {super.key});
+
+  @override
+  Widget build(BuildContext context) => IntrinsicHeight(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < chips.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(child: chips[i]),
+        ],
+      ],
+    ),
+  );
 }
 
 /// A rectangular choice key — the replacement for Material's `ChoiceChip`
