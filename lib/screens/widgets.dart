@@ -90,8 +90,9 @@ class RaisedPlate extends StatelessWidget {
         tween: Tween<double>(end: travel),
         duration: reduced ? Duration.zero : const Duration(milliseconds: 80),
         curve: Curves.easeOutCubic,
-        builder: (_, dy, child) =>
-            dy == 0 ? child! : Transform.translate(offset: Offset(0, dy), child: child),
+        builder: (_, dy, child) => dy == 0
+            ? child!
+            : Transform.translate(offset: Offset(0, dy), child: child),
         child: child,
       ),
     );
@@ -573,11 +574,13 @@ class _BentoStepperState extends State<BentoStepper> {
   }
 }
 
-/// A two- or three-state rule chip.
+/// A two-state rule chip.
 ///
 /// **Active** is a solid `primaryFill` with `onPrimaryFill`; **inactive** is
-/// `surface` behind a 1.5px `surfaceOutline`. The state is always written in
-/// words (`ON`/`OFF`, `+1`/`+0`), never left to colour alone.
+/// `surface` behind a 1.5px `surfaceOutline`. A tap toggles between the two
+/// legal values (`+0`/`+1`, `ON`/`OFF`, `ONE`/`NONE`) — never a third. The
+/// state is always written in words beside the label, never left to colour
+/// alone; [hint] may add one line of explanation under it.
 ///
 /// [compact] is the AppBar variant: one line, 36dp tall, sitting inside a 48dp
 /// target. [tag] adds a micro-label for a setting that outlives the match.

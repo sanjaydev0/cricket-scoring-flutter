@@ -76,6 +76,8 @@
   .m-slab.on{background:var(--carbon);border-color:var(--carbon);color:#fff}
   .m-slabs{display:flex;gap:8px}
   .m-slabs+.m-slabs{margin-top:8px}
+  .m-slabs--wrap{flex-wrap:wrap}
+  .m-slabs--wrap .m-slab{flex:0 0 auto}
   .m-swatch{width:12px;height:12px;border-radius:50%;background:var(--blue);border:1px solid var(--line);flex:none}
   .m-row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cbd5e1;padding:8px 6px;font-size:12px;font-weight:800}
   .m-row.locked{background:var(--locked);color:#0f172a}
@@ -514,8 +516,8 @@
       <div class="mock"><div class="m-sheet"><b style="font-size:12px">ADD PLAYER</b><div class="m-sub">Saved to the club roster and this XI.</div>
         <div class="m-flabel">NAME</div><div class="m-field">Ravi Kumar</div>
         <div class="m-flabel">BATTING</div><div class="m-slabs"><span class="m-slab on">Right-hand bat</span><span class="m-slab">Left-hand bat</span></div>
-        <div class="m-flabel">BOWLING</div><div class="m-slabs"><span class="m-slab">None</span><span class="m-slab on">Off spin</span><span class="m-slab">Fast</span></div>
-        <div class="m-flabel">ROLE</div><div class="m-slabs"><span class="m-slab">Batter</span><span class="m-slab on">All-rounder</span><span class="m-slab">Bowler</span></div>
+        <div class="m-flabel">BOWLING</div><div class="m-slabs m-slabs--wrap"><span class="m-slab">Does not bowl</span><span class="m-slab on">Right-arm spin</span><span class="m-slab">Right-arm fast</span></div>
+        <div class="m-flabel">ROLE</div><div class="m-slabs m-slabs--wrap"><span class="m-slab">Batter</span><span class="m-slab on">All-rounder</span><span class="m-slab">Bowler</span><span class="m-slab">Keeper</span></div>
         <div style="height:8px"></div><div class="m-rectbtn">ADD PLAYER</div></div></div>
       <p>Name + a two-up batting <code>ChoiceSlab</code> pair + a bowling <code>Wrap</code> of slabs + a role <code>Wrap</code> of slabs + one full-width ADD PLAYER key. No chip does a slider's job here and no dropdown is needed: the answer is one tap. A blank name is an inline field error; a name already in the club closes this sheet and opens the clash sheet (rename / delete that player) instead of refusing. Used from the club roster and from the setup draft, so a player created mid-pick is a real club player.</p>
       <button class="copybtn" data-id="sheet.addplayer">COPY ID</button>

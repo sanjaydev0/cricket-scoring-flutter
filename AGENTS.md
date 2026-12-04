@@ -63,7 +63,7 @@ lib/
   undo_log.dart     UndoEnvelope — on-disk undo snapshot shape
   math.dart         CricketMath — overs, CRR/RRR, max wickets
   sound.dart        SoundService — SoLoud mixer, preload + per-clip gain/debounce
-  theme.dart        UmpireTheme, StylePreset (12), ScoreFonts (10)
+  theme.dart        UmpireTheme, StylePreset (7), ScoreFonts (10)
   core/debug/       android_frame_wrapper.dart (debug-only Android phone preview, desktop targets)
   domain/players.dart Player/Club/ClubProfile, DismissalType, BattingCard,
                       BowlingCard, FieldingCard, InningsSheet, Career aggregates
