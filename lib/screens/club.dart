@@ -18,17 +18,12 @@ class ClubScreen extends StatefulWidget {
 
 class _ClubScreenState extends State<ClubScreen> {
   final _search = TextEditingController();
-  final _name = TextEditingController();
   final _bulk = TextEditingController();
-  PlayerRole _role = PlayerRole.allRounder;
-  BattingStyle _bat = BattingStyle.rightHand;
-  BowlingStyle _bowl = BowlingStyle.none;
   String _tab = 'players'; // players | stats
 
   @override
   void dispose() {
     _search.dispose();
-    _name.dispose();
     _bulk.dispose();
     super.dispose();
   }
@@ -315,80 +310,33 @@ class _ClubScreenState extends State<ClubScreen> {
           onChanged: (_) => setState(() {}),
         ),
         const SizedBox(height: 10),
+        // The roster is the point of this tab, so it starts on the first
+        // paint. Creation used to live here as a four-row form (name, two
+        // dropdowns, role chips, add) and pushed the list itself off-screen;
+        // it now opens in a sheet from two full-width keys.
         Row(
           children: [
             Expanded(
-              child: RectField(
-                label: 'Add player',
-                controller: _name,
-                textCapitalization: TextCapitalization.words,
-                onSubmitted: (_) => _add(store),
-              ),
-            ),
-            const SizedBox(width: 8),
-            RectBtn(onTap: () => _add(store), child: const Text('+ ADD')),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: DropdownButtonFormField<BattingStyle>(
-                isExpanded: true,
-                initialValue: _bat,
-                decoration: const InputDecoration(labelText: 'Batting'),
-                items: const [
-                  DropdownMenuItem(
-                    value: BattingStyle.rightHand,
-                    child: Text('Right-hand bat'),
-                  ),
-                  DropdownMenuItem(
-                    value: BattingStyle.leftHand,
-                    child: Text('Left-hand bat'),
-                  ),
-                ],
-                onChanged: (v) =>
-                    setState(() => _bat = v ?? BattingStyle.rightHand),
+              child: SizedBox(
+                height: 52,
+                child: RectBtn(
+                  onTap: () => showAddPlayerSheet(context, store),
+                  child: const Text('+ ADD PLAYER'),
+                ),
               ),
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: DropdownButtonFormField<BowlingStyle>(
-                isExpanded: true,
-                initialValue: _bowl,
-                decoration: const InputDecoration(labelText: 'Bowling'),
-                items: [
-                  for (final b in BowlingStyle.values)
-                    DropdownMenuItem(
-                      value: b,
-                      child: Text(bowlingStyleName(b)),
-                    ),
-                ],
-                onChanged: (v) =>
-                    setState(() => _bowl = v ?? BowlingStyle.none),
+              child: SizedBox(
+                height: 52,
+                child: RectBtn(
+                  primary: false,
+                  onTap: () => _bulkSheet(context, store),
+                  child: const Text('BULK ADD'),
+                ),
               ),
             ),
           ],
-        ),
-        const SizedBox(height: 6),
-        const FieldLabel('Role'),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final r in PlayerRole.values)
-              ChoiceChip(
-                label: Text(_roleName(r)),
-                selected: _role == r,
-                onSelected: (_) => setState(() => _role = r),
-              ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        RectBtn(
-          primary: false,
-          onTap: () => _bulkSheet(context, store),
-          child: const Text('BULK ADD (paste a list)'),
         ),
         const SizedBox(height: 10),
         if (list.isEmpty)
@@ -437,33 +385,6 @@ class _ClubScreenState extends State<ClubScreen> {
           ),
       ],
     );
-  }
-
-  void _add(MatchStore store) {
-    if (_name.text.trim().isEmpty) return;
-    // "Already exists" used to be a dead end: the blocking player was often
-    // INACTIVE, which the list filtered out, so the name looked free and was
-    // not. Offer the player instead of only naming them.
-    final clash = store.playerByName(_name.text.trim());
-    if (clash != null) {
-      _name.clear();
-      setState(() {});
-      _duplicateSheet(context, store, clash);
-      return;
-    }
-    final created = store.addPlayer(
-      name: _name.text.trim(),
-      role: _role,
-      battingStyle: _bat,
-      bowlingStyle: _bowl,
-    );
-    if (created == null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Already in the club.')));
-      return;
-    }
-    _name.clear();
-    setState(() {});
   }
 
   void _bulkSheet(BuildContext context, MatchStore store) {
@@ -518,125 +439,6 @@ class _ClubScreenState extends State<ClubScreen> {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  void _deleteConfirm(BuildContext context, MatchStore store, Player p) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: Text('DELETE ${p.name}?'),
-        content: const Text(
-          'Removes them from the roster and club lists. Past matches keep their name.',
-        ),
-        actions: [
-          RectBtn(
-            primary: false,
-            onTap: () => Navigator.pop(context),
-            child: const Text('Keep'),
-          ),
-          RectBtn(
-            danger: true,
-            onTap: () {
-              final err = store.deletePlayer(p.id);
-              Navigator.pop(context);
-              if (err != null) {
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(SnackBar(content: Text(err)));
-              } else {
-                setState(() {});
-              }
-            },
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Resolves a name clash by showing the player that holds the name, with
-  /// the two actions that actually clear it.
-  void _duplicateSheet(BuildContext context, MatchStore store, Player clash) {
-    showAppSheet(
-      context,
-      showDragHandle: true,
-      builder: (_) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SheetHeader(
-                title: 'Name already taken',
-                caption: 'Pick one of these instead',
-              ),
-              const SizedBox(height: 12),
-              Text(
-                '${clash.name} is already in ${store.activeClub?.name ?? 'the club'}'
-                '${clash.active ? '' : ' (marked INACTIVE)'}'
-                '${store.careerMatches(clash.id) > 0 ? ' • ${store.careerMatches(clash.id)} matches played' : ''}.',
-                style: const TextStyle(fontSize: 13),
-              ),
-              const SizedBox(height: 14),
-              RectBtn(
-                onTap: () {
-                  Navigator.pop(context);
-                  _renameSheet(context, store, clash);
-                },
-                child: const Text('RENAME THAT PLAYER'),
-              ),
-              const SizedBox(height: 8),
-              RectBtn(
-                primary: false,
-                onTap: () {
-                  Navigator.pop(context);
-                  _deleteConfirm(context, store, clash);
-                },
-                child: const Text('DELETE THAT PLAYER'),
-              ),
-              const SizedBox(height: 8),
-              RectBtn(
-                primary: false,
-                onTap: () => Navigator.pop(context),
-                child: const Text('CANCEL'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _renameSheet(BuildContext context, MatchStore store, Player p) {
-    final c = TextEditingController(text: p.name);
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('RENAME'),
-        content: TextField(
-          controller: c,
-          textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(),
-        ),
-        actions: [
-          RectBtn(
-            primary: false,
-            onTap: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          RectBtn(
-            onTap: () {
-              if (c.text.trim().isNotEmpty) {
-                store.renamePlayer(p.id, c.text.trim());
-              }
-              Navigator.pop(context);
-              setState(() {});
-            },
-            child: const Text('Save'),
-          ),
-        ],
       ),
     );
   }
@@ -861,6 +663,122 @@ class _ClubScreenState extends State<ClubScreen> {
   }
 }
 
+/// Resolves a name clash by showing the player that holds the name, with
+/// the two actions that actually clear it.
+void _duplicateSheet(BuildContext context, MatchStore store, Player clash) {
+  showAppSheet(
+    context,
+    showDragHandle: true,
+    builder: (_) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SheetHeader(
+              title: 'Name already taken',
+              caption: 'Pick one of these instead',
+            ),
+            const SizedBox(height: 12),
+            Text(
+              '${clash.name} is already in ${store.activeClub?.name ?? 'the club'}'
+              '${clash.active ? '' : ' (marked INACTIVE)'}'
+              '${store.careerMatches(clash.id) > 0 ? ' • ${store.careerMatches(clash.id)} matches played' : ''}.',
+              style: const TextStyle(fontSize: 13),
+            ),
+            const SizedBox(height: 14),
+            RectBtn(
+              onTap: () {
+                Navigator.pop(context);
+                _renameSheet(context, store, clash);
+              },
+              child: const Text('RENAME THAT PLAYER'),
+            ),
+            const SizedBox(height: 8),
+            RectBtn(
+              primary: false,
+              onTap: () {
+                Navigator.pop(context);
+                _deleteConfirm(context, store, clash);
+              },
+              child: const Text('DELETE THAT PLAYER'),
+            ),
+            const SizedBox(height: 8),
+            RectBtn(
+              primary: false,
+              onTap: () => Navigator.pop(context),
+              child: const Text('CANCEL'),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+void _deleteConfirm(BuildContext context, MatchStore store, Player p) {
+  showDialog(
+    context: context,
+    builder: (_) => AlertDialog(
+      title: Text('DELETE ${p.name}?'),
+      content: const Text(
+        'Removes them from the roster and club lists. Past matches keep their name.',
+      ),
+      actions: [
+        RectBtn(
+          primary: false,
+          onTap: () => Navigator.pop(context),
+          child: const Text('Keep'),
+        ),
+        RectBtn(
+          danger: true,
+          onTap: () {
+            final err = store.deletePlayer(p.id);
+            Navigator.pop(context);
+            if (err != null) {
+              ScaffoldMessenger.of(context)
+                  .showSnackBar(SnackBar(content: Text(err)));
+            }
+          },
+          child: const Text('Delete'),
+        ),
+      ],
+    ),
+  );
+}
+
+void _renameSheet(BuildContext context, MatchStore store, Player p) {
+  final c = TextEditingController(text: p.name);
+  showDialog(
+    context: context,
+    builder: (_) => AlertDialog(
+      title: const Text('RENAME'),
+      content: TextField(
+        controller: c,
+        textCapitalization: TextCapitalization.words,
+        decoration: const InputDecoration(),
+      ),
+      actions: [
+        RectBtn(
+          primary: false,
+          onTap: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        RectBtn(
+          onTap: () {
+            if (c.text.trim().isNotEmpty) {
+              store.renamePlayer(p.id, c.text.trim());
+            }
+            Navigator.pop(context);
+          },
+          child: const Text('Save'),
+        ),
+      ],
+    ),
+  );
+}
+
 /// Shared "add player" sheet.
 ///
 /// Used by the club roster and by the match-setup squad picker, so a player
@@ -917,56 +835,53 @@ Future<Player?> showAddPlayerSheet(
                   ),
                 ),
                 const SizedBox(height: 10),
+                const FieldLabel('Batting'),
                 Row(
                   children: [
                     Expanded(
-                      child: DropdownButtonFormField<BattingStyle>(
-                        isExpanded: true,
-                        initialValue: bat,
-                        decoration: const InputDecoration(labelText: 'Batting'),
-                        items: const [
-                          DropdownMenuItem(
-                            value: BattingStyle.rightHand,
-                            child: Text('Right-hand bat'),
-                          ),
-                          DropdownMenuItem(
-                            value: BattingStyle.leftHand,
-                            child: Text('Left-hand bat'),
-                          ),
-                        ],
-                        onChanged: (v) =>
-                            setSheet(() => bat = v ?? BattingStyle.rightHand),
+                      child: ChoiceSlab(
+                        label: 'Right-hand bat',
+                        selected: bat == BattingStyle.rightHand,
+                        onTap: () =>
+                            setSheet(() => bat = BattingStyle.rightHand),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: DropdownButtonFormField<BowlingStyle>(
-                        isExpanded: true,
-                        initialValue: bowl,
-                        decoration: const InputDecoration(labelText: 'Bowling'),
-                        items: [
-                          for (final b in BowlingStyle.values)
-                            DropdownMenuItem(
-                              value: b,
-                              child: Text(bowlingStyleName(b)),
-                            ),
-                        ],
-                        onChanged: (v) =>
-                            setSheet(() => bowl = v ?? BowlingStyle.none),
+                      child: ChoiceSlab(
+                        label: 'Left-hand bat',
+                        selected: bat == BattingStyle.leftHand,
+                        onTap: () =>
+                            setSheet(() => bat = BattingStyle.leftHand),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 10),
+                const FieldLabel('Bowling'),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final b in BowlingStyle.values)
+                      ChoiceSlab(
+                        label: bowlingStyleName(b),
+                        selected: bowl == b,
+                        onTap: () => setSheet(() => bowl = b),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                const FieldLabel('Role'),
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
                   children: [
                     for (final r in PlayerRole.values)
-                      ChoiceChip(
-                        label: Text(_roleNameOf(r)),
+                      ChoiceSlab(
+                        label: _roleNameOf(r),
                         selected: role == r,
-                        onSelected: (_) => setSheet(() => role = r),
+                        onTap: () => setSheet(() => role = r),
                       ),
                   ],
                 ),
@@ -978,9 +893,14 @@ Future<Player?> showAddPlayerSheet(
                       setSheet(() => error = 'Name required');
                       return;
                     }
+                    // "Already exists" used to be a dead end: the blocking
+                    // player was often INACTIVE, which made the name look free
+                    // and then refuse to be used. Offer that player instead of
+                    // only naming them.
                     final clash = store.playerByName(name);
                     if (clash != null) {
-                      setSheet(() => error = 'Already in the club');
+                      Navigator.pop(sheetCtx);
+                      _duplicateSheet(context, store, clash);
                       return;
                     }
                     final p = store.addPlayer(

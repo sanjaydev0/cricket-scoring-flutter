@@ -476,8 +476,7 @@ void showSettingsSheet(BuildContext context, MatchStore store) {
                         : '0 runs · free hit',
                     value: noball > 0 ? '+1' : '+0',
                     active: noball > 0,
-                    onTap: () =>
-                        setSheet(() => noball = noball > 0 ? 0 : 1),
+                    onTap: () => setSheet(() => noball = noball > 0 ? 0 : 1),
                   ),
                   RuleChip(
                     label: 'FREE HIT',
@@ -749,10 +748,11 @@ void showLookSheet(BuildContext context, MatchStore store) {
                 runSpacing: 8,
                 children: [
                   for (final id in StylePreset.ids)
-                    ChoiceChip(
-                      label: Text(StylePreset.of(id).name),
+                    ChoiceSlab(
+                      label: StylePreset.of(id).name,
+                      swatch: StylePreset.of(id).heroBg,
                       selected: store.styleId == id,
-                      onSelected: (_) => store.setStyle(id),
+                      onTap: () => store.setStyle(id),
                     ),
                 ],
               ),
@@ -767,17 +767,12 @@ void showLookSheet(BuildContext context, MatchStore store) {
                 runSpacing: 8,
                 children: [
                   for (final id in ScoreFonts.ids)
-                    ChoiceChip(
-                      label: Text(
-                        '142/7',
-                        style: TextStyle(
-                          fontFamily: ScoreFonts.family(id),
-                          fontWeight: FontWeight.w900,
-                          fontSize: 15,
-                        ),
-                      ),
+                    ChoiceSlab(
+                      label: '142/7',
+                      fontFamily: ScoreFonts.family(id),
+                      fontSize: 15,
                       selected: store.fontId == id,
-                      onSelected: (_) => store.setFont(id),
+                      onTap: () => store.setFont(id),
                     ),
                 ],
               ),
@@ -789,12 +784,13 @@ void showLookSheet(BuildContext context, MatchStore store) {
               const SizedBox(height: 6),
               Wrap(
                 spacing: 8,
+                runSpacing: 8,
                 children: [
                   for (final id in MatchStore.celebIds)
-                    ChoiceChip(
-                      label: Text(MatchStore.celebNames[id]!),
+                    ChoiceSlab(
+                      label: MatchStore.celebNames[id]!,
                       selected: store.celebId == id,
-                      onSelected: (_) => store.setCeleb(id),
+                      onTap: () => store.setCeleb(id),
                     ),
                 ],
               ),
@@ -1089,18 +1085,20 @@ class _SquadMemberRow extends StatelessWidget {
                 onPressed: () {
                   final removed = store.removeFromSquad(team, id);
                   if (removed != null) {
-                    ScaffoldMessenger.of(
-                      context,
-                    ).showSnackBar(SnackBar(content: Text(removed)));
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(removed)));
                     return;
                   }
-                  final added = store.addToSquad(otherTeam, id, cap: m.config.playersPerSide);
+                  final added = store.addToSquad(
+                    otherTeam,
+                    id,
+                    cap: m.config.playersPerSide,
+                  );
                   setSheet(() {});
                   if (added != null) {
                     store.addToSquad(team, id, cap: m.config.playersPerSide);
-                    ScaffoldMessenger.of(
-                      context,
-                    ).showSnackBar(SnackBar(content: Text(added)));
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(added)));
                   }
                 },
               ),
@@ -1111,9 +1109,7 @@ class _SquadMemberRow extends StatelessWidget {
             child: IconButton(
               padding: EdgeInsets.zero,
               iconSize: 18,
-              tooltip: played
-                  ? 'Already played — locked'
-                  : 'Bench from $team',
+              tooltip: played ? 'Already played — locked' : 'Bench from $team',
               icon: Icon(
                 played ? Icons.lock_outline : Icons.close,
                 color: played ? context.tokens.lockedInk : cs.onSurface,
@@ -1124,9 +1120,8 @@ class _SquadMemberRow extends StatelessWidget {
                       final err = store.removeFromSquad(team, id);
                       setSheet(() {});
                       if (err != null) {
-                        ScaffoldMessenger.of(
-                          context,
-                        ).showSnackBar(SnackBar(content: Text(err)));
+                        ScaffoldMessenger.of(context)
+                            .showSnackBar(SnackBar(content: Text(err)));
                       }
                     },
             ),
@@ -1477,10 +1472,10 @@ void _showCreatePlayer(
                 runSpacing: 6,
                 children: [
                   for (final r in PlayerRole.values)
-                    ChoiceChip(
-                      label: Text(roleLabels[r]!),
+                    ChoiceSlab(
+                      label: roleLabels[r]!,
                       selected: role == r,
-                      onSelected: (_) => setD(() => role = r),
+                      onTap: () => setD(() => role = r),
                     ),
                 ],
               ),
@@ -1492,12 +1487,13 @@ void _showCreatePlayer(
               const SizedBox(height: 4),
               Wrap(
                 spacing: 6,
+                runSpacing: 6,
                 children: [
                   for (final s in BattingStyle.values)
-                    ChoiceChip(
-                      label: Text(battingStyleLabel(s)),
+                    ChoiceSlab(
+                      label: battingStyleLabel(s),
                       selected: bat == s,
-                      onSelected: (_) => setD(() => bat = s),
+                      onTap: () => setD(() => bat = s),
                     ),
                 ],
               ),
@@ -1512,10 +1508,10 @@ void _showCreatePlayer(
                 runSpacing: 6,
                 children: [
                   for (final s in BowlingStyle.values)
-                    ChoiceChip(
-                      label: Text(bowlingStyleLabel(s)),
+                    ChoiceSlab(
+                      label: bowlingStyleLabel(s),
                       selected: bowl == s,
-                      onSelected: (_) => setD(() => bowl = s),
+                      onTap: () => setD(() => bowl = s),
                     ),
                 ],
               ),

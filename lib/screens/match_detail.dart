@@ -177,10 +177,10 @@ class _MatchDetailState extends State<MatchDetail> {
               padding: const EdgeInsets.only(top: 14),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  icon: const Icon(Icons.sports_cricket, size: 16),
-                  label: const Text('BALLS'),
-                  onPressed: () => _showBalls(store, inn, sheet),
+                child: RectBtn(
+                  primary: false,
+                  onTap: () => _showBalls(store, inn, sheet),
+                  child: const Text('BALLS'),
                 ),
               ),
             ),

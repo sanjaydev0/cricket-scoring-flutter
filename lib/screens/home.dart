@@ -203,27 +203,11 @@ class HomeScreen extends StatelessWidget {
                                 // reads a preset — a swatch has to show the
                                 // preset it selects, not the chrome colour.
                                 for (final id in StylePreset.ids)
-                                  ChoiceChip(
-                                    label: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Container(
-                                          width: 14,
-                                          height: 14,
-                                          decoration: BoxDecoration(
-                                            color: StylePreset.of(id).heroBg,
-                                            shape: BoxShape.circle,
-                                            border: Border.all(
-                                              color: context.tokens.borderRow,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 6),
-                                        Text(StylePreset.of(id).name),
-                                      ],
-                                    ),
+                                  ChoiceSlab(
+                                    label: StylePreset.of(id).name,
+                                    swatch: StylePreset.of(id).heroBg,
                                     selected: store.styleId == id,
-                                    onSelected: (_) => store.setStyle(id),
+                                    onTap: () => store.setStyle(id),
                                   ),
                               ],
                             ),
@@ -234,17 +218,12 @@ class HomeScreen extends StatelessWidget {
                               runSpacing: 8,
                               children: [
                                 for (final id in ScoreFonts.ids)
-                                  ChoiceChip(
-                                    label: Text(
-                                      '142/7',
-                                      style: TextStyle(
-                                        fontFamily: ScoreFonts.family(id),
-                                        fontWeight: FontWeight.w900,
-                                        fontSize: 16,
-                                      ),
-                                    ),
+                                  ChoiceSlab(
+                                    label: '142/7',
+                                    fontFamily: ScoreFonts.family(id),
+                                    fontSize: 16,
                                     selected: store.fontId == id,
-                                    onSelected: (_) => store.setFont(id),
+                                    onTap: () => store.setFont(id),
                                   ),
                               ],
                             ),
@@ -255,10 +234,10 @@ class HomeScreen extends StatelessWidget {
                               runSpacing: 8,
                               children: [
                                 for (final id in MatchStore.celebIds)
-                                  ChoiceChip(
-                                    label: Text(MatchStore.celebNames[id]!),
+                                  ChoiceSlab(
+                                    label: MatchStore.celebNames[id]!,
                                     selected: store.celebId == id,
-                                    onSelected: (_) => store.setCeleb(id),
+                                    onTap: () => store.setCeleb(id),
                                   ),
                               ],
                             ),
@@ -279,23 +258,28 @@ class HomeScreen extends StatelessWidget {
                             ),
                             Padding(
                               padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-                              child: SizedBox(
-                                width: double.infinity,
-                                child: SegmentedButton<bool>(
-                                  segments: const [
-                                    ButtonSegment(
-                                      value: false,
-                                      label: Text('Simple'),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: ChoiceSlab(
+                                      label: 'Simple',
+                                      expand: true,
+                                      selected: !store.complexWickets,
+                                      onTap: () =>
+                                          store.setComplexWickets(false),
                                     ),
-                                    ButtonSegment(
-                                      value: true,
-                                      label: Text('Complex'),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: ChoiceSlab(
+                                      label: 'Complex',
+                                      expand: true,
+                                      selected: store.complexWickets,
+                                      onTap: () =>
+                                          store.setComplexWickets(true),
                                     ),
-                                  ],
-                                  selected: {store.complexWickets},
-                                  onSelectionChanged: (s) =>
-                                      store.setComplexWickets(s.first),
-                                ),
+                                  ),
+                                ],
                               ),
                             ),
                             SettingsRow(

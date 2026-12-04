@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cricket_scoring/core/theme/app_tokens.dart';
+import 'package:cricket_scoring/domain/players.dart';
 import 'package:cricket_scoring/models.dart';
 import 'package:cricket_scoring/screens/player_sheets.dart';
 import 'package:cricket_scoring/screens/club.dart';
@@ -283,7 +284,9 @@ void main() {
     );
     expect(
       tester.getTopLeft(find.widgetWithText(PlayerRow, 'Player 1')).dy,
-      lessThan(tester.getTopLeft(find.widgetWithText(PlayerRow, 'Player 2')).dy),
+      lessThan(
+        tester.getTopLeft(find.widgetWithText(PlayerRow, 'Player 2')).dy,
+      ),
     );
     expect(tester.takeException(), isNull);
   });
@@ -497,6 +500,37 @@ void main() {
   testWidgets('an empty club offers to create one', (tester) async {
     await phone(tester, ClubScreen(MatchStore()));
     expect(find.text('CREATE CLUB'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the club screen shows the roster without an inline form', (
+    tester,
+  ) async {
+    final s = fixture();
+    await phone(tester, ClubScreen(s));
+    // Two keys replace the old four-row creation form.
+    expect(find.text('+ ADD PLAYER'), findsOneWidget);
+    expect(find.text('BULK ADD'), findsOneWidget);
+    // The roster is on the first paint, not behind the form.
+    expect(find.text('Player 1'), findsOneWidget);
+    expect(find.byType(DropdownButtonFormField<BattingStyle>), findsNothing);
+    expect(find.byType(ChoiceChip), findsNothing);
+
+    await tester.tap(find.text('+ ADD PLAYER'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ChoiceChip), findsNothing);
+    expect(find.text('Right-hand bat'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the settings sheet offers slabs, not chips', (tester) async {
+    final s = fixture();
+    await phone(tester, HomeScreen(s));
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ChoiceChip), findsNothing);
+    expect(find.byType(SegmentedButton<bool>), findsNothing);
+    expect(find.text('Umpire Pro'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
   testWidgets('an archive row carries both innings and fits a phone', (
